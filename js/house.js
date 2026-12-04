@@ -749,7 +749,6 @@
     return inst;
   }
 
-  SW._houseGeom = { prodGeom, bez, inPoly, OBST, ORIENT };
   SW.onLang(() => instances.forEach((i) => i.relayout()));
 
   /* ================================================================ wiring */
