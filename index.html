@@ -28,6 +28,7 @@
   <script defer src="js/translations.js"></script>
   <script defer src="js/main.js"></script>
   <script defer src="js/calculator.js"></script>
+  <script defer src="js/house.js"></script>
 </head>
 <body>
   <a class="skip" href="#rechner" data-i18n="a11y.skip">Zum Inhalt springen</a>
@@ -68,116 +69,29 @@
   <main id="top">
     <!-- ============================================================== HERO -->
     <section class="hero" id="hero">
-      <div class="hero__stage">
-        <div class="container hero__grid">
-          <div class="hero__copy">
-            <p class="eyebrow hero-in"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Photovoltaik aus Augsburg</span></p>
-            <h1 class="hero__title">
-              <span class="line"><span class="line__in" data-i18n="hero.t1">Ihr Dach.</span></span>
-              <span class="line"><span class="line__in" data-i18n="hero.t2">Ihr Strom.</span></span>
-              <span class="line"><span class="line__in line__in--accent" data-i18n="hero.t3">Ihre Ersparnis.</span></span>
-            </h1>
-            <p class="hero__sub hero-in" data-i18n="hero.sub">Wir planen und montieren Solaranlagen mit Speicher für Ein- und Zweifamilienhäuser in Augsburg und Umgebung. Rechnen Sie in einer Minute nach, was Ihr Dach bringen kann.</p>
-            <div class="hero__actions hero-in">
-              <a class="btn btn--accent btn--lg" href="#rechner">
-                <span data-i18n="hero.cta">Ersparnis berechnen</span>
-                <svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4.5 10.5 10 16l5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>
-            </div>
-          </div>
-
-          <div class="hero__visual hero-in">
-            <div class="hero__art">
-              <svg class="hero__svg" viewBox="0 0 600 460" preserveAspectRatio="xMidYMax meet" role="img" data-i18n-attr="aria-label:hero.artLabel" aria-label="Illustration: Haus mit Solardach, die Sonne zieht im Bogen darüber.">
-                <defs>
-                  <radialGradient id="gSunHalo">
-                    <stop offset="0" stop-color="#FF7A1A" stop-opacity=".42"/>
-                    <stop offset=".55" stop-color="#FF7A1A" stop-opacity=".12"/>
-                    <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
-                  </radialGradient>
-                  <radialGradient id="gBloom">
-                    <stop offset="0" stop-color="#FF7A1A" stop-opacity=".38"/>
-                    <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
-                  </radialGradient>
-                  <clipPath id="cpSky"><rect x="0" y="0" width="600" height="420"/></clipPath>
-                </defs>
-
-                <!-- Sky: arc + sun (behind the number) -->
-                <g clip-path="url(#cpSky)">
-                  <path class="hero__arc" d="M -40 420 A 340 340 0 0 1 640 420"/>
-                  <g id="sun" class="hero__sun" transform="translate(-6 360)">
-                    <circle r="78" fill="url(#gSunHalo)"/>
-                    <circle r="21" fill="#FF7A1A"/>
-                  </g>
-                </g>
-
-                <!-- Giant savings number -->
-                <g id="heroNumberWrap">
-                  <text id="heroNumber" class="hero__number" x="300" y="196" text-anchor="middle"><tspan id="heroNumberVal">1.240</tspan><tspan class="hero__cur" dx="10">€</tspan></text>
-                  <text class="hero__per" x="300" y="236" text-anchor="middle" data-i18n="hero.perYear">pro Jahr gespart*</text>
-                </g>
-
-                <!-- Warm bloom above the roof (opacity follows the sun) -->
-                <ellipse id="bloom" class="hero__bloom" cx="300" cy="300" rx="230" ry="90" fill="url(#gBloom)"/>
-
-                <!-- Ground -->
-                <path class="hero__ground" d="M 30 420 H 570"/>
-
-                <!-- Tree -->
-                <g class="hero__line">
-                  <path d="M 92 420 V 392"/>
-                  <circle cx="92" cy="374" r="22" class="hero__fill"/>
-                </g>
-
-                <!-- House -->
-                <g class="hero__line">
-                  <rect x="170" y="330" width="260" height="90" class="hero__fill"/>
-                  <polygon points="146,338 300,262 454,338" class="hero__fill" stroke-linejoin="round"/>
-                  <!-- window -->
-                  <rect x="196" y="352" width="58" height="40" rx="3"/>
-                  <path d="M 225 352 V 392 M 196 372 H 254"/>
-                  <!-- door -->
-                  <rect x="340" y="360" width="34" height="60" rx="3"/>
-                  <circle cx="366" cy="392" r="1.6" fill="#17181A" stroke="none"/>
-                  <!-- attic -->
-                  <circle cx="300" cy="306" r="9"/>
-                </g>
-
-                <!-- Panels: left slope, mirrored to the right slope -->
-                <g id="panelsL" transform="translate(146 338) rotate(-26.27)">
-                  <g class="hero__mounts">
-                    <path d="M 26 -1 V -5 M 62 -1 V -5 M 98 -1 V -5 M 134 -1 V -5 M 160 -1 V -5"/>
-                  </g>
-                  <g class="hero__panels">
-                    <rect x="16" y="-16" width="34" height="11" rx="1.5"/>
-                    <rect x="53" y="-16" width="34" height="11" rx="1.5"/>
-                    <rect x="90" y="-16" width="34" height="11" rx="1.5"/>
-                    <rect x="127" y="-16" width="34" height="11" rx="1.5"/>
-                  </g>
-                  <g class="hero__glow">
-                    <rect x="16" y="-16" width="34" height="11" rx="1.5"/>
-                    <rect x="53" y="-16" width="34" height="11" rx="1.5"/>
-                    <rect x="90" y="-16" width="34" height="11" rx="1.5"/>
-                    <rect x="127" y="-16" width="34" height="11" rx="1.5"/>
-                  </g>
-                </g>
-                <use href="#panelsL" transform="translate(600 0) scale(-1 1)"/>
-
-                <!-- Battery box -->
-                <g class="hero__line">
-                  <rect x="448" y="384" width="26" height="36" rx="4" class="hero__fill"/>
-                  <path d="M 454 396 H 468"/>
-                </g>
-                <circle class="hero__led" cx="461" cy="408" r="2.6" fill="#FF7A1A"/>
-              </svg>
-            </div>
-            <p class="hero__footnote mono" data-i18n="hero.footnote">* Beispielrechnung, Demo-Werte</p>
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow hero-in"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Photovoltaik aus Augsburg</span></p>
+          <h1 class="hero__title">
+            <span class="line"><span class="line__in" data-i18n="hero.t1">Ihr Dach.</span></span>
+            <span class="line"><span class="line__in" data-i18n="hero.t2">Ihr Strom.</span></span>
+            <span class="line"><span class="line__in line__in--accent" data-i18n="hero.t3">Ihre Ersparnis.</span></span>
+          </h1>
+          <p class="hero__sub hero-in" data-i18n="hero.sub">Wir planen und montieren Solaranlagen mit Speicher für Ein- und Zweifamilienhäuser in Augsburg und Umgebung. Rechnen Sie in einer Minute nach, was Ihr Dach bringen kann.</p>
+          <div class="hero__actions hero-in">
+            <a class="btn btn--accent btn--lg" href="#rechner">
+              <span data-i18n="hero.cta">Ersparnis berechnen</span>
+              <svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4.5 10.5 10 16l5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
           </div>
         </div>
 
-        <div class="hero__scroll" aria-hidden="true">
-          <span class="mono" data-i18n="hero.scroll">Scrollen</span>
-          <span class="hero__scroll-line"><span></span></span>
+        <div class="hero__visual hero-in">
+          <div class="hero__slot">
+            <!-- isometric house, built by js/house.js -->
+            <div class="house--hero" id="heroHouse"></div>
+          </div>
+          <p class="hero__footnote mono" data-i18n="hero.footnote">* Beispielrechnung, Demo-Werte</p>
         </div>
       </div>
     </section>
@@ -185,13 +99,12 @@
     <!-- ======================================================== CALCULATOR -->
     <section class="section calc" id="rechner" tabindex="-1">
       <div class="container">
-        <header class="section__head reveal">
+        <div class="calc__grid">
+          <header class="section__head calc__head reveal">
           <p class="eyebrow"><span class="eyebrow__num">01</span><span data-i18n="calc.eyebrow">Solarrechner</span></p>
           <h2 class="h2" data-i18n="calc.title">Was bringt Ihr Dach?</h2>
           <p class="lead" data-i18n="calc.sub">Fünf Angaben, sofort ein Ergebnis. Jede Änderung rechnet live mit.</p>
         </header>
-
-        <div class="calc__grid">
           <form class="calc__inputs" id="calcForm" novalidate>
 
             <!-- 1 · Consumption -->
@@ -338,9 +251,18 @@
             </div>
           </form>
 
+          <div class="calc__side">
+            <!-- Live preview: the house reacts to the inputs -->
+            <div class="preview" id="preview">
+              <span class="preview__tag mono"><i aria-hidden="true"></i><span data-i18n="preview.label">Live-Vorschau</span></span>
+              <div class="preview__box"><div class="house--preview" id="previewHouse"></div></div>
+            </div>
+
           <!-- Result card -->
           <aside class="calc__result" id="result" tabindex="-1" aria-labelledby="resTitle">
             <div class="result reveal">
+              <div class="result__cols">
+              <div class="result__col">
               <div class="result__top">
                 <h3 class="mono result__title" id="resTitle" data-i18n="res.title">Ihr Ergebnis</h3>
                 <span class="live mono"><i aria-hidden="true"></i><span data-i18n="res.live">Live</span></span>
@@ -370,6 +292,8 @@
                 </div>
               </dl>
 
+              </div>
+              <div class="result__col">
               <figure class="chart">
                 <figcaption class="chart__legend mono">
                   <span><i class="lg lg--save" aria-hidden="true"></i><span data-i18n="res.legendSavings">Kumulierte Ersparnis</span></span>
@@ -416,14 +340,19 @@
                 <div><dt data-i18n="res.selfShare">Eigenverbrauch</dt><dd class="num" id="rShare">0 %</dd></div>
               </dl>
 
+              </div>
+              </div>
+              <div class="result__foot">
               <a class="btn btn--accent btn--lg btn--block" href="#angebot">
                 <span data-i18n="res.cta">Kostenloses Angebot anfordern</span>
                 <svg class="btn__arrow btn__arrow--r" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10.5 4.5 16 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
               <p class="result__note" data-i18n="res.note">Unverbindliche Beispielrechnung mit Demo-Werten.</p>
+              </div>
               <p class="sr-only" id="srLive" aria-live="polite"></p>
             </div>
           </aside>
+          </div>
         </div>
       </div>
     </section>

@@ -274,6 +274,7 @@ function computeSolar(input) {
     readInputs();
     const r = computeSolar(state);
     renderInputs(r);
+    if (SW.emitCalc) SW.emitCalc(Object.assign({}, state), r);
     const target = toDisplay(r);
 
     if (!shown || !animate || !SW.motion) {
@@ -336,6 +337,7 @@ function computeSolar(input) {
   readInputs();
   const initial = computeSolar(state);
   renderInputs(initial);
+  if (SW.emitCalc) SW.emitCalc(Object.assign({}, state), initial);
   const zero = toDisplay(initial);
   ['savings', 'kwp', 'production', 'payback', 'total20', 'investment', 'batteryKwh', 'share'].forEach((k) => { zero[k] = 0; });
   zero.cum = zero.cum.map(() => 0);
