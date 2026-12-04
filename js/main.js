@@ -48,6 +48,7 @@
 
     // calculator → house: latest inputs/result + subscribers
     calcLatest: null,
+    calcTouched: false,
     onCalc: function (fn) { calcListeners.push(fn); },
     emitCalc: function (input, result) {
       SW.calcLatest = { input: input, result: result };

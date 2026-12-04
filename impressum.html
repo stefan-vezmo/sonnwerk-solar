@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Impressum · Sonnwerk Solartechnik (Demo)</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F6F3EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23FF7A1A'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Manrope:wght@700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .legal { padding-block: 40px 96px; }
+    .legal__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .legal__body { max-width: 44em; }
+    .legal__body h1 { font: 800 clamp(40px, 8vw, 72px)/.98 var(--f-head); letter-spacing: -.045em; margin-top: 18px; }
+    .legal__body h2 { font: 700 20px/1.3 var(--f-head); letter-spacing: -.02em; margin-top: 40px; }
+    .legal__body p, .legal__body li { margin-top: 12px; color: var(--ink-80); }
+    .legal__body ul { padding-left: 20px; }
+    .legal__note { margin-top: 28px; padding: 16px 18px; border-radius: 18px; background: var(--accent-12); color: var(--ink) !important; }
+    .legal__alt { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+    [data-l] { display: none; }
+    html[lang="de"] [data-l="de"], html[lang="en"] [data-l="en"] { display: block; }
+  </style>
+  <script>
+    (function () { var l = 'de'; try { l = localStorage.getItem('sw-lang') === 'en' ? 'en' : 'de'; } catch (e) {} document.documentElement.lang = l; })();
+  </script>
+</head>
+<body>
+  <main class="legal container">
+    <div class="legal__top">
+      <a class="logo" href="index.html">
+        <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#FF7A1A"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#17181A" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>Sonnwerk</span>
+      </a>
+      <a class="link" href="index.html"><span data-l="de">Zur Startseite</span><span data-l="en">Back to the homepage</span></a>
+    </div>
+    <article class="legal__body">
+      <div data-l="de">
+        <p class="eyebrow"><span class="eyebrow__num">Demo</span><span>Platzhalter</span></p>
+        <h1>Impressum</h1>
+        <p class="legal__note"><strong>Demo-Platzhalter.</strong> Sonnwerk Solartechnik ist ein fiktives Unternehmen. Diese Seite ist kein echtes Impressum – vor dem Livegang müssen hier die echten Angaben nach § 5 DDG stehen.</p>
+        <h2>Angaben zum Anbieter</h2>
+        <p>[Firmenname, Rechtsform]<br>[Straße und Hausnummer]<br>[PLZ Ort]</p>
+        <h2>Kontakt</h2>
+        <p>Telefon: [Telefonnummer]<br>E-Mail: [E-Mail-Adresse]</p>
+        <h2>Vertretungsberechtigt</h2>
+        <p>[Name der Geschäftsführung]</p>
+        <h2>Registereintrag und Umsatzsteuer</h2>
+        <p>[Registergericht, Registernummer]<br>[USt-IdNr.]</p>
+      </div>
+      <div data-l="en">
+        <p class="eyebrow"><span class="eyebrow__num">Demo</span><span>Placeholder</span></p>
+        <h1>Legal notice</h1>
+        <p class="legal__note"><strong>Demo placeholder.</strong> Sonnwerk Solartechnik is a fictional company. This page is not a real legal notice – before going live it must contain the real details required by German law (§ 5 DDG).</p>
+        <h2>Provider</h2>
+        <p>[Company name, legal form]<br>[Street and number]<br>[Postcode, city]</p>
+        <h2>Contact</h2>
+        <p>Phone: [phone number]<br>Email: [email address]</p>
+        <h2>Authorised representative</h2>
+        <p>[Name of the managing director]</p>
+        <h2>Register entry and VAT</h2>
+        <p>[Register court, register number]<br>[VAT ID]</p>
+      </div>
+      <p class="legal__alt"><span data-l="de">Demo-Projekt von</span><span data-l="en">Demo project by</span> <a class="link" href="https://www.upwork.com/freelancers/~017030e785d6df20cd" target="_blank" rel="noopener">Vezmo</a></p>
+    </article>
+  </main>
+</body>
+</html>

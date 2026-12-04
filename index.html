@@ -29,6 +29,7 @@
   <script defer src="js/main.js"></script>
   <script defer src="js/calculator.js"></script>
   <script defer src="js/house.js"></script>
+  <script defer src="js/request.js"></script>
 </head>
 <body>
   <a class="skip" href="#rechner" data-i18n="a11y.skip">Zum Inhalt springen</a>
@@ -391,17 +392,157 @@
       </div>
     </section>
 
-    <!-- ===================================================== OFFER (stage 2) -->
+    <!-- =============================================== REQUEST FORM (stage 2) -->
     <section class="section offer" id="angebot" tabindex="-1">
-      <div class="container">
-        <div class="offer__panel reveal">
+      <div class="container offer__grid">
+        <header class="section__head offer__head reveal">
           <p class="eyebrow"><span class="eyebrow__num">04</span><span data-i18n="offer.eyebrow">Angebot</span></p>
           <h2 class="h2" data-i18n="offer.title">Ihr kostenloses Angebot</h2>
-          <p class="lead" data-i18n="offer.text">Hier entsteht in Stufe 2 das Anfrageformular – Ihre Angaben aus dem Rechner werden dann direkt übernommen.</p>
-          <div class="offer__row">
-            <span class="badge mono" data-i18n="offer.badge">Platzhalter · Stufe 2</span>
-            <a class="link" href="#rechner" data-i18n="offer.back">Zurück zum Rechner</a>
+          <p class="lead" data-i18n="offer.text"></p>
+          <ul class="offer__points">
+            <li><i aria-hidden="true"></i><span data-i18n="offer.p1"></span></li>
+            <li><i aria-hidden="true"></i><span data-i18n="offer.p2"></span></li>
+            <li><i aria-hidden="true"></i><span data-i18n="offer.p3"></span></li>
+          </ul>
+        </header>
+
+        <div class="rq reveal" id="rq">
+          <div class="rq__progress" id="rqProgress">
+            <div class="rq__meta">
+              <span class="mono rq__count" id="rqCount">Schritt 1 von 3</span>
+              <span class="mono rq__name" id="rqStepName">Ihre Berechnung</span>
+            </div>
+            <div class="rq__bar" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" id="rqBar" data-i18n-attr="aria-label:rq.progress"><i id="rqFill"></i></div>
           </div>
+
+          <form class="rq__form" id="rqForm" novalidate>
+            <!-- Step 1 · calculation summary -->
+            <fieldset class="rq__step is-active" data-step="1">
+              <legend class="rq__title" tabindex="-1" data-i18n="rq.s1">Ihre Berechnung</legend>
+              <div class="rqsum" id="rqSum">
+                <dl class="rqsum__grid">
+                  <div><dt><span data-i18n="rq.sum.size"></span><span class="unit mono">kWp</span></dt><dd class="num" data-sum="kwp">–</dd></div>
+                  <div><dt><span data-i18n="rq.sum.savings"></span><span class="unit mono">€</span></dt><dd class="num" data-sum="savings">–</dd></div>
+                  <div><dt><span data-i18n="rq.sum.payback"></span><span class="unit mono" data-i18n="res.years">Jahre</span></dt><dd class="num" data-sum="payback">–</dd></div>
+                  <div><dt><span data-i18n="rq.sum.battery"></span></dt><dd class="num" data-sum="battery">–</dd></div>
+                </dl>
+                <div class="rqsum__extras"><span class="mono rqsum__label" data-i18n="rq.sum.extras"></span><span data-sum="extras">–</span></div>
+                <div class="rqsum__foot">
+                  <p class="rqsum__note" data-sum="note"></p>
+                  <a class="link rqsum__adjust" href="#rechner" data-i18n="rq.sum.adjust">Werte anpassen</a>
+                </div>
+              </div>
+              <div class="rq__actions">
+                <button class="btn btn--ink btn--lg rq__next" type="button" data-next><span data-i18n="rq.next">Weiter</span><svg class="btn__arrow btn__arrow--r" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10.5 4.5 16 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </div>
+            </fieldset>
+
+            <!-- Step 2 · the house -->
+            <fieldset class="rq__step" data-step="2" hidden>
+              <legend class="rq__title" tabindex="-1" data-i18n="rq.s2">Ihr Haus</legend>
+
+              <div class="rqf" data-field="postcode">
+                <label class="rqf__label" for="rqPlz" data-i18n="rq.plz">Postleitzahl</label>
+                <input class="inp inp--plz num" id="rqPlz" name="postcode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="rqPlzNote rqPlzErr" data-i18n-attr="placeholder:rq.plzPh">
+                <p class="rq__note" id="rqPlzNote" role="status"></p>
+                <p class="rqf__err" id="rqPlzErr" hidden></p>
+              </div>
+
+              <div class="rqf" data-field="roofType" role="radiogroup" aria-labelledby="rqRoofL" aria-describedby="rqRoofErr">
+                <p class="rqf__label" id="rqRoofL" data-i18n="rq.roof">Dachform</p>
+                <div class="picks picks--roof">
+                  <label class="pick pick--icon"><input type="radio" name="roofType" value="gable"><span class="pick__card"><svg class="pick__icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M3 13 16 4l13 9"/><path d="M6.5 11v9h19v-9"/></svg><span data-i18n="rq.roof.gable"></span></span></label>
+                  <label class="pick pick--icon"><input type="radio" name="roofType" value="flat"><span class="pick__card"><svg class="pick__icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M4 8.5h24"/><path d="M6.5 8.5V20h19V8.5"/></svg><span data-i18n="rq.roof.flat"></span></span></label>
+                  <label class="pick pick--icon"><input type="radio" name="roofType" value="mono"><span class="pick__card"><svg class="pick__icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M4 12 28 5"/><path d="M6.5 11.3V20h19V6.4"/></svg><span data-i18n="rq.roof.mono"></span></span></label>
+                  <label class="pick pick--icon"><input type="radio" name="roofType" value="hip"><span class="pick__card"><svg class="pick__icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M3 13 10 6h12l7 7"/><path d="M6.5 11v9h19v-9"/></svg><span data-i18n="rq.roof.hip"></span></span></label>
+                  <label class="pick pick--icon"><input type="radio" name="roofType" value="unsure"><span class="pick__card"><svg class="pick__icon" viewBox="0 0 32 24" aria-hidden="true"><circle cx="16" cy="12" r="8.5"/><path d="M13.6 9.8a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M16 16.8v.1"/></svg><span data-i18n="rq.roof.unsure"></span></span></label>
+                </div>
+                <p class="rqf__err" id="rqRoofErr" hidden></p>
+              </div>
+
+              <div class="rqf" data-field="owner" role="radiogroup" aria-labelledby="rqOwnerL" aria-describedby="rqOwnerErr">
+                <p class="rqf__label" id="rqOwnerL" data-i18n="rq.owner">Eigentümer des Hauses?</p>
+                <div class="picks picks--2"><label class="pick"><input type="radio" name="owner" value="yes"><span class="pick__card"><span data-i18n="rq.yes"></span></span></label><label class="pick"><input type="radio" name="owner" value="no"><span class="pick__card"><span data-i18n="rq.no"></span></span></label></div>
+                <p class="rqf__err" id="rqOwnerErr" hidden></p>
+              </div>
+
+              <div class="rqf" data-field="timing" role="radiogroup" aria-labelledby="rqTimingL">
+                <p class="rqf__label" id="rqTimingL"><span data-i18n="rq.timing">Wann soll die Anlage laufen?</span> <span class="rqf__opt mono" data-i18n="rq.optional">optional</span></p>
+                <div class="picks picks--3"><label class="pick"><input type="radio" name="timing" value="asap"><span class="pick__card"><span data-i18n="rq.timing.asap"></span></span></label><label class="pick"><input type="radio" name="timing" value="soon"><span class="pick__card"><span data-i18n="rq.timing.soon"></span></span></label><label class="pick"><input type="radio" name="timing" value="info"><span class="pick__card"><span data-i18n="rq.timing.info"></span></span></label></div>
+              </div>
+
+              <div class="rq__actions">
+                <button class="btn btn--ghost btn--lg rq__back" type="button" data-back><svg class="btn__arrow btn__arrow--l" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M9.5 4.5 4 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="rq.back">Zurück</span></button>
+                <button class="btn btn--ink btn--lg rq__next" type="button" data-next><span data-i18n="rq.next">Weiter</span><svg class="btn__arrow btn__arrow--r" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10.5 4.5 16 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </div>
+            </fieldset>
+
+            <!-- Step 3 · contact + on-site appointment -->
+            <fieldset class="rq__step" data-step="3" hidden>
+              <legend class="rq__title" tabindex="-1" data-i18n="rq.s3">Kontakt &amp; Vor-Ort-Termin</legend>
+
+              <div class="rqf" data-field="name">
+                <label class="rqf__label" for="rqFullName" data-i18n="rq.name">Vor- und Nachname</label>
+                <input class="inp" id="rqFullName" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="rqNameErr">
+                <p class="rqf__err" id="rqNameErr" hidden></p>
+              </div>
+              <div class="rqf__row">
+                <div class="rqf" data-field="phone">
+                  <label class="rqf__label" for="rqPhone" data-i18n="rq.phone">Telefon</label>
+                  <input class="inp" id="rqPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" aria-describedby="rqPhoneErr">
+                  <p class="rqf__err" id="rqPhoneErr" hidden></p>
+                </div>
+                <div class="rqf" data-field="email">
+                  <label class="rqf__label" for="rqEmail" data-i18n="rq.email">E-Mail</label>
+                  <input class="inp" id="rqEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-describedby="rqEmailErr">
+                  <p class="rqf__err" id="rqEmailErr" hidden></p>
+                </div>
+              </div>
+
+              <div class="rqf" data-field="appointment">
+                <p class="rqf__label" id="rqApptL" data-i18n="rq.appt">Wunschtermin für den kostenlosen Vor-Ort-Check</p>
+                <p class="rqf__hint" data-i18n="rq.apptHint"></p>
+                <div class="appt" id="rqAppt">
+                  <p class="appt__sub mono" id="rqDayL" data-i18n="rq.day">Tag</p>
+                  <div class="days" id="rqDays" role="radiogroup" aria-labelledby="rqApptL rqDayL" aria-describedby="rqApptErr"></div>
+                  <p class="appt__sub mono" id="rqTimeL" data-i18n="rq.time">Uhrzeit</p>
+                  <div class="slots" role="radiogroup" aria-labelledby="rqApptL rqTimeL" aria-describedby="rqApptErr"><label class="pick pick--slot"><input type="radio" name="slot" value="09:00"><span class="pick__card num">09:00</span></label><label class="pick pick--slot"><input type="radio" name="slot" value="11:00"><span class="pick__card num">11:00</span></label><label class="pick pick--slot"><input type="radio" name="slot" value="14:00"><span class="pick__card num">14:00</span></label><label class="pick pick--slot"><input type="radio" name="slot" value="16:00"><span class="pick__card num">16:00</span></label></div>
+                </div>
+                <label class="tick tick--callback">
+                  <input type="checkbox" name="callback" id="rqCallback">
+                  <span class="tick__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
+                  <span class="tick__text" data-i18n="rq.callback">Bitte rufen Sie mich an</span>
+                </label>
+                <p class="rqf__err" id="rqApptErr" hidden></p>
+              </div>
+
+              <div class="rqf" data-field="message">
+                <label class="rqf__label" for="rqMsg"><span data-i18n="rq.message">Nachricht</span> <span class="rqf__opt mono" data-i18n="rq.optional">optional</span></label>
+                <textarea class="inp inp--area" id="rqMsg" name="message" rows="3" maxlength="1000" data-i18n-attr="placeholder:rq.messagePh"></textarea>
+              </div>
+
+              <div class="rq__hp" aria-hidden="true">
+                <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+              </div>
+
+              <div class="rqf" data-field="consent">
+                <label class="tick">
+                  <input type="checkbox" name="consent" id="rqConsent" aria-describedby="rqConsentErr">
+                  <span class="tick__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
+                  <span class="tick__text" data-i18n-html="rq.consentHtml"></span>
+                </label>
+                <p class="rqf__err" id="rqConsentErr" hidden></p>
+              </div>
+
+              <div class="rq__actions">
+                <button class="btn btn--ghost btn--lg rq__back" type="button" data-back><svg class="btn__arrow btn__arrow--l" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M9.5 4.5 4 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="rq.back">Zurück</span></button>
+                <button class="btn btn--accent btn--lg rq__submit" type="submit" id="rqSubmit"><span class="rq__submit-label" data-i18n="rq.submit">Angebot &amp; Termin anfragen</span><span class="rq__spin" aria-hidden="true"></span></button>
+              </div>
+            </fieldset>
+            <p class="rq__formerr" id="rqFormErr" role="alert" hidden></p>
+          </form>
+
+          <div class="rq__done" id="rqDone" hidden></div>
         </div>
       </div>
     </section>
@@ -420,6 +561,7 @@
       <div class="footer__right">
         <p><span data-i18n="footer.demo">Demo-Projekt von</span> <a class="link" href="https://www.upwork.com/freelancers/~017030e785d6df20cd" target="_blank" rel="noopener">Vezmo</a></p>
         <p class="footer__muted" data-i18n="footer.fictional">Sonnwerk Solartechnik ist ein fiktives Unternehmen. Alle Zahlen sind Demo-Werte.</p>
+        <p class="footer__legal"><a class="link" href="impressum.html" data-i18n="footer.imprint">Impressum</a><a class="link" href="datenschutz.html" data-i18n="footer.privacy">Datenschutz</a></p>
         <a class="link mono footer__top" href="#top" data-i18n="footer.top">Nach oben</a>
       </div>
     </div>
@@ -432,7 +574,7 @@
         <span class="mono mbar__label" data-i18n="bar.label">Ersparnis / Jahr</span>
         <span class="mbar__num"><strong class="num" id="mSavings">0</strong><span class="mono">€</span></span>
       </div>
-      <a class="btn btn--accent btn--sm" href="#result" tabindex="-1"><span data-i18n="bar.btn">Ergebnis</span></a>
+      <a class="btn btn--accent btn--sm" href="#angebot" tabindex="-1"><span data-i18n="bar.btn">Angebot</span></a>
     </div>
   </div>
 </body>

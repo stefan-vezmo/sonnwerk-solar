@@ -316,6 +316,10 @@ function computeSolar(input) {
   if ('ResizeObserver' in window && chartSvg) new ResizeObserver(syncChartScale).observe(chartSvg);
 
   /* ---------- events */
+  // the request form shows "example values" until the user changes anything here
+  const touch = () => { SW.calcTouched = true; };
+  el.form.addEventListener('input', touch);
+  el.form.addEventListener('change', touch);
   el.kwh.addEventListener('input', () => update(true));
   el.bill.addEventListener('input', () => update(true));
   el.roof.addEventListener('input', () => update(true));
