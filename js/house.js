@@ -427,7 +427,8 @@
       sun: { x: ORIENT.s.sun[0], y: ORIENT.s.sun[1] },
       state: { panels: 0, orientation: null, battery: false, eCar: false, heatPump: false },
       cur: { production: 0, selfUsed: 0, fedIn: 0, batteryKwh: 0 },
-      metrics: { k: 1, ox: 0, oy: 0 }
+      metrics: { k: 1, ox: 0, oy: 0 },
+      V
     };
     const sunEl = $('sun');
     const panels = [];
@@ -732,11 +733,14 @@
     FLOW_KEYS.forEach(placeDots);
 
     /* ---- running state */
+    // hold: paused on purpose (flying, ghost) – a still drawing composites for free
+    inst.hold = false;
     function updateRunning() {
-      inst.running = SW.motion && inst.inView;
+      inst.running = SW.motion && inst.inView && !inst.hold;
       el.classList.toggle('is-paused', !inst.running);
       if (inst.running) kick();
     }
+    inst.setHold = (v) => { if (inst.hold !== v) { inst.hold = v; updateRunning(); } };
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((en) => { inst.inView = en[en.length - 1].isIntersecting; updateRunning(); }).observe(el);
     } else {
@@ -788,28 +792,192 @@
     hero.setFlows(FULL.flows, false);
   }
 
-  /* preview: its own instance, always inside its panel, always the user's inputs.
-     With motion it builds itself the first time it scrolls into view. */
-  let synced = false;
+  /* preview: always the user's inputs */
+  let synced = false, pendingSync = false;
   function syncPreview(animate) {
     const L = SW.calcLatest;
-    if (!L) return;
+    if (!L) { pendingSync = true; return; }
     const t = target(L.input, L.result);
     prev.setState(t.state, animate);
     prev.setFlows(t.flows, animate);
     synced = true;
   }
-  SW.onCalc(() => { if (synced) syncPreview(true); });
+  SW.onCalc(() => { if (synced || pendingSync) syncPreview(synced); });
 
-  if (!SW.motion || !('IntersectionObserver' in window)) {
+  const ST = window.ScrollTrigger;
+  if (!SW.motion || !ST) {   // reduced motion / no GSAP: two static houses
     syncPreview(false);
   } else {
-    const io = new IntersectionObserver((en) => {
-      if (!en[en.length - 1].isIntersecting) return;
-      io.disconnect();
-      syncPreview(true);
-    }, { threshold: 0.35 });
-    io.observe(prevEl);
+    if (SW.onLang) SW.onLang(() => ST.refresh());
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', flight);
+    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', simple);
+    mm.add('(prefers-reduced-motion: reduce)', () => { syncPreview(false); });
+  }
+
+  /* ---------------------------------------------------------------------
+     Desktop: the hero house travels into the preview panel.
+     - Scrubbed with scroll: the house's world→screen mapping is interpolated
+       between the hero's and the preview's, so at progress 1 it covers the
+       preview house pixel for pixel (same drawing, same coordinates).
+     - In flight the house is position: fixed (it stays nearly still on screen
+       while the page and the panel scroll up to meet it), paused, and without
+       labels / flow lines. Transform only, from cached geometry: no layout
+       reads while scrolling.
+     - The preview is never empty: it shows a faint ghost of the house until the
+       traveller lands, then a quick crossfade hands over (and back on the way up).
+     --------------------------------------------------------------------- */
+  function flight() {
+    const slot = heroEl.parentElement;
+    const foot = document.querySelector('.hero__footnote');
+    const side = document.querySelector('.calc__side');
+    const grid = document.querySelector('.calc__grid');
+    const VP = prev.V;
+    const G = { H: null, P: null, end: 1, stick: 0 };
+    let mode = '';   // 'home' | 'flight' | 'landed'
+
+    // offset* chain: ignores transforms and sticky shifts → stable geometry
+    const offWithin = (node, anc) => {
+      let x = 0, y = 0;
+      while (node && node !== anc) {
+        x += node.offsetLeft; y += node.offsetTop;
+        node = node.offsetParent;
+        if (node && node !== anc) { x += node.clientLeft; y += node.clientTop; }
+      }
+      if (node === anc && anc) { x += anc.clientLeft; y += anc.clientTop; }
+      return { x, y };
+    };
+    const fit = (x, y, w, h, V) => {
+      const k = Math.min(w / V.w, h / V.h);
+      // world point (wx, wy) → doc px: wx * k + ax, wy * k + ay
+      return { x, y, w, h, k, ax: x + (w - V.w * k) / 2 - V.x * k, ay: y + (h - V.h * k) / 2 - V.y * k };
+    };
+    // sub-pixel doc geometry, untouched by the sticky shift and the intro transform
+    function measure() {
+      const sy = window.scrollY;
+      const vis = slot.parentElement;                  // .hero__visual (intro translateY)
+      const visShift = vis.getBoundingClientRect().top - (offWithin(vis, null).y - sy);
+      const hs = slot.getBoundingClientRect();
+      G.H = fit(hs.left, hs.top + sy - (Math.abs(visShift) > 0.5 ? visShift : 0), hs.width, hs.height, VB);
+      const gr = grid.getBoundingClientRect(), sr = side.getBoundingClientRect(), pr = prevEl.getBoundingClientRect();
+      const gridTop = gr.top + sy;
+      // the side's natural top is the grid's top; whatever it sits lower is the sticky shift
+      G.P = fit(pr.left, gridTop + (pr.top - sr.top), pr.width, pr.height, VP);
+      const top = parseFloat(getComputedStyle(side).top) || 0;
+      G.end = Math.max(1, gridTop - top);
+      G.stick = Math.max(0, grid.offsetHeight - side.offsetHeight);   // how long the side stays stuck
+      if (mode === 'flight' || mode === 'landed') { heroEl.style.width = G.H.w + 'px'; heroEl.style.height = G.H.h + 'px'; }
+    }
+
+    function setMode(m) {
+      if (m === mode) return;
+      const was = mode;
+      mode = m;
+      const flying = m !== 'home';
+      if (flying && SW.heroIntro && SW.heroIntro.isActive()) SW.heroIntro.progress(1);
+      if (flying !== (was !== 'home' && was !== '')) {
+        heroEl.classList.toggle('is-flying', flying);
+        heroEl.style.width = flying ? G.H.w + 'px' : '';
+        heroEl.style.height = flying ? G.H.h + 'px' : '';
+        if (!flying) heroEl.style.transform = '';
+      }
+      hero.el.classList.toggle('is-bare', flying);
+      hero.setHold(flying);
+      heroEl.classList.toggle('is-gone', m === 'landed');
+      prev.el.classList.toggle('is-ghost', m !== 'landed');
+      prev.el.classList.toggle('is-bare', m !== 'landed');
+      prev.setHold(m !== 'landed');
+    }
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+    let lastFoot = '';
+    function render() {
+      const y = window.scrollY;
+      const H = G.H, P = G.P;
+      const p = Math.min(1, Math.max(0, y / G.end));
+      setMode(y <= 0 ? 'home' : p >= 1 ? 'landed' : 'flight');
+      // the footnote belongs to the hero's numbers: it leaves with the labels,
+      // long before the house could reach it
+      const fo = Math.max(0, 1 - y / 40).toFixed(2);
+      if (fo !== lastFoot) { foot.style.opacity = fo; lastFoot = fo; }
+      if (mode === 'home') return;
+      const shift = Math.min(Math.max(0, y - G.end), G.stick);   // sticky preview
+      const k = lerp(H.k, P.k, p);
+      const ax = lerp(H.ax, P.ax, p);
+      const ay = lerp(H.ay - y, P.ay - y + shift, p);
+      const s = k / H.k;
+      // fixed box at (ex, ey), scaled from its top-left: world → ex + s * (wx * H.k + H.ax - H.x)
+      const ex = ax - s * (H.ax - H.x), ey = ay - s * (H.ay - H.y);
+      heroEl.style.transform = `translate3d(${ex.toFixed(2)}px,${ey.toFixed(2)}px,0) scale(${s.toFixed(5)})`;
+    }
+
+    syncPreview(false);   // the panel already shows the user's inputs (as a ghost)
+    measure();
+    const st = ST.create({
+      start: 0, end: () => { measure(); return G.end; },
+      onUpdate: render, onRefresh: render
+    });
+    render();
+
+    // any layout change that moves the endpoints (fonts, language, the calculator
+    // growing, viewport-unit changes) → re-measure, not only window resizes
+    let roTimer = 0, roFirst = true;
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(() => {
+      if (roFirst) { roFirst = false; return; }   // initial callback: already measured
+      clearTimeout(roTimer);
+      roTimer = setTimeout(() => ST.refresh(), 150);
+    }) : null;
+    if (ro) [slot.closest('.hero'), slot, grid, side, prevEl].forEach((n) => n && ro.observe(n));
+
+    return () => {
+      if (ro) ro.disconnect();
+      clearTimeout(roTimer);
+      st.kill();
+      mode = 'home';
+      heroEl.classList.remove('is-flying', 'is-gone', 'is-bare');
+      heroEl.style.transform = heroEl.style.width = heroEl.style.height = '';
+      prev.el.classList.remove('is-ghost', 'is-bare');
+      hero.setHold(false); prev.setHold(false);
+      foot.style.opacity = ''; lastFoot = '';
+    };
+  }
+
+  /* Phone / tablet: no flight. The hero house eases back as it scrolls out,
+     the preview house fades in when its panel arrives. */
+  function simple() {
+    const slot = heroEl.parentElement;
+    const tween = gsap.fromTo(heroEl, { scale: 1, opacity: 1 }, {
+      scale: 0.9, opacity: 0.3, ease: 'none', transformOrigin: '50% 60%',
+      scrollTrigger: {
+        trigger: slot, start: 'top 35%', end: 'bottom top', scrub: true,
+        onToggle: (self) => { heroEl.style.willChange = self.isActive ? 'transform, opacity' : ''; },
+        // still drawing while it scrolls away → the layer only composites
+        onUpdate: (self) => hero.setHold(self.progress > 0.02)
+      }
+    });
+    let io = null;
+    if (!synced && 'IntersectionObserver' in window) {
+      prevEl.classList.add('is-pre');
+      io = new IntersectionObserver((en) => {
+        if (!en[en.length - 1].isIntersecting) return;
+        io.disconnect(); io = null;
+        prevEl.classList.remove('is-pre');
+        syncPreview(true);
+      }, { threshold: 0.3 });
+      io.observe(prevEl);
+    } else {
+      syncPreview(false);
+    }
+    return () => {
+      if (io) io.disconnect();
+      tween.scrollTrigger && tween.scrollTrigger.kill();
+      tween.kill();
+      heroEl.style.transform = heroEl.style.opacity = heroEl.style.willChange = '';
+      hero.setHold(false);
+      prevEl.classList.remove('is-pre');
+      if (!synced) syncPreview(false);
+    };
   }
 
   /* phone: tuck the sticky preview away once the result card takes over */

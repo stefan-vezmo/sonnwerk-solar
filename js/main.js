@@ -138,7 +138,13 @@
   /* --------------------------------------------------------------- hero */
   function initHero() {
     if (!SW.motion) return;
-    gsap.timeline({ defaults: { ease: 'power4.out' } })
+    // exposed so house.js can finish it early if the user scrolls right away
+    SW.heroIntro = gsap.timeline({
+      defaults: { ease: 'power4.out' },
+      // no leftover transform: a transformed .hero__visual would trap the flying
+      // (position: fixed) hero house inside it
+      onComplete: function () { document.querySelectorAll('.hero-in').forEach(function (el) { el.style.transform = 'none'; }); }
+    })
       .to('.line__in', { y: 0, duration: 1.2, stagger: 0.09 }, 0.1)
       .to('.hero-in', { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.35);
   }
