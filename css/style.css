@@ -759,7 +759,19 @@ ol { padding: 0; list-style: none; }
 .rq__actions .btn { flex: 1 1 auto; }
 .rq__actions .rq__back { flex: 0 0 auto; }
 @media (min-width: 560px) { .rq__actions { justify-content: flex-end; } .rq__actions .btn { flex: 0 0 auto; } .rq__actions .rq__back { margin-right: auto; } }
-@media (max-width: 380px) { .rq__actions .btn--lg { padding: 0 16px; font-size: 15px; } .rq__back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+/* phones: primary button full width on top, "Zurück" as a quiet text link below */
+@media (max-width: 479px) {
+  .rq__actions { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+  .rq__actions .btn { width: 100%; padding-inline: 20px; }
+  .rq__actions .rq__back {
+    align-self: center; width: auto; --h: 44px; padding: 0 12px; gap: 6px;
+    background: none; box-shadow: none; font-size: 15px; font-weight: 500; color: var(--ink-60);
+  }
+  .rq__actions .rq__back::after { display: none; }
+  .rq__actions .rq__back span { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+  .rq__actions .rq__back:hover, .rq__actions .rq__back:focus-visible { color: var(--ink); }
+  .rq__actions .rq__back .btn__arrow { width: 16px; height: 16px; }
+}
 .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .btn--ghost::after { background: var(--ink-06); }
 .btn:hover .btn__arrow--l { transform: translateX(-4px); }

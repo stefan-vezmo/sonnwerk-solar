@@ -120,6 +120,9 @@ function phoneOk(s) {
   return digits.length >= 7 && digits.length <= 15;
 }
 const nf = (n, d = 0) => new Intl.NumberFormat("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+// Logs never contain the API key or the owner address, even if Resend echoes them back.
+const redact = (text, ...secrets) => secrets.filter((x) => x && x.length > 3)
+  .reduce((t, x) => t.split(x).join("[redacted]"), String(text || "")).slice(0, 2000);
 const receivedDe = (iso) => (iso ? new Intl.DateTimeFormat("de-DE", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) + " Uhr" : "–");
 const inAreaCheck = (plz) => AREA_PREFIXES.includes(plz.slice(0, 2));
 
@@ -371,15 +374,16 @@ export default async function handler(req, res) {
     });
     if (!r.ok) {
       const raw = await r.text().catch(() => "");
-      console.error("Resend error", r.status, raw);
+      console.error("Resend error", r.status, redact(raw, apiKey, to));
       // Only Resend's status and error name go back to the browser; the full message
       // (it can contain the owner's address) stays in the Vercel logs.
       let name = "";
       try { name = String(JSON.parse(raw).name || ""); } catch { /* not JSON */ }
-      return reply(res, 502, { ok: false, error: "send", resendStatus: r.status, resendError: name.slice(0, 60) });
+      name = /^[a-z_]{1,60}$/.test(name) ? name : "";   // only an error code like "validation_error", never free text
+      return reply(res, 502, { ok: false, error: "send", resendStatus: r.status, resendError: name });
     }
   } catch (err) {
-    console.error("Resend request failed", err);
+    console.error("Resend request failed", redact(String((err && err.message) || err), apiKey, to));
     return reply(res, 502, { ok: false, error: "send", resendStatus: 0 });
   }
 
