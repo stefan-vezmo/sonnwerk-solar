@@ -57,10 +57,10 @@
 
   // Sun position (viewBox), direction towards the sun (world) and panel glow.
   const ORIENT = {
-    s:  { sun: [-96, -160], dir: [0, 1, 1.25], glow: 1 },
-    se: { sun: [16, -200], dir: [0.75, 0.75, 1.3], glow: 0.85 },
-    sw: { sun: [-176, -146], dir: [-0.75, 0.75, 1.1], glow: 0.85 },
-    ew: { sun: [150, -128], dir: [1, 0.1, 0.9], glow: 0.5 },
+    s:  { sun: [-100, -140], dir: [0, 1, 1.25], glow: 1 },
+    se: { sun: [14, -146], dir: [0.75, 0.75, 1.3], glow: 0.85 },
+    sw: { sun: [-158, -146], dir: [-0.75, 0.75, 1.1], glow: 0.85 },
+    ew: { sun: [138, -122], dir: [1, 0.1, 0.9], glow: 0.5 },
     n:  { sun: [146, -72], dir: [0, -1, 0.75], glow: 0.1 }
   };
 
@@ -84,7 +84,8 @@
   //  selfUsed    front-left eave → down outside the house corner → into the wall
   //  battery     back-right roof edge → down outside the gable → battery
   //  fedIn       front wall base → along the ground → grid cabinet at the street
-  const PROD_TARGET = add(roofPt(5.6, ROOF_LEN), [0, -3]);
+  // the roof's visible top edge is the back eave line (it sits just above the ridge on screen)
+  const PROD_TARGET = add(P(0.9, -H.OH, EZ), [0, -3]);
   function prodGeom(sun) {
     const T = PROD_TARGET, dx = T[0] - sun[0], dy = T[1] - sun[1], d = Math.hypot(dx, dy) || 1;
     const a = [sun[0] + dx / d * 21, sun[1] + dy / d * 21];
@@ -124,6 +125,31 @@
       [-o, H.RY, H.RZ], [12 + o, H.RY, H.RZ]];
     const g = pts.map(([x, y, z]) => [x - z * dir[0] / dir[2], y - z * dir[1] / dir[2]]);
     return 'M' + hull(g).map(([x, y]) => pt(P(x, y, 0))).join('L') + 'Z';
+  }
+
+  /* -------------------------------------------- obstacles (viewBox px) */
+  // Used to keep the edge labels and their leader lines off the house.
+  const projHull = (pts) => hull(pts.map((q) => P(q[0], q[1], q[2] || 0)));
+  const box3 = (x0, x1, y0, y1, z0, z1) => [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+    [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+  const circlePoly = (c, r) => Array.from({ length: 10 }, (_, i) => [c[0] + r * Math.cos(i * Math.PI / 5), c[1] + r * Math.sin(i * Math.PI / 5)]);
+  const TREES = [[18.4, 1.4, 1.9, 1.15], [0.6, 11.7, 1.6, 1.12]];
+  const OBST = {
+    house: projHull(box3(0, 12, 0, 8, 0, H.W).concat(box3(12, 12.35, 0.25, 1.65, 0.5, 2.4), [
+      [-H.OH, -H.OH, EZ], [12 + H.OH, -H.OH, EZ], [12 + H.OH, 8 + H.OH, EZ], [-H.OH, 8 + H.OH, EZ],
+      [-H.OH, H.RY, H.RZ], [12 + H.OH, H.RY, H.RZ]])),
+    car: projHull(box3(13, 17.3, 5, 6.85, 0, 1.72)),        // body only, not its ground shadow
+    heatPump: projHull(box3(1.3, 3.65, 8.5, 9.85, 0, 1.35)),
+    grid: projHull(box3(17.8, 18.95, 9.3, 10.35, 0, 1.45)),
+    trees: TREES.map(([x, y, t, r]) => circlePoly(P(x, y, t + r * 0.8), r * S + 2))
+  };
+  function inPoly(p, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+    return inside;
   }
 
   /* ------------------------------------------------------- SVG pieces */
@@ -212,7 +238,7 @@
       + `</g>`;
 
     /* tree behind the house */
-    s += tree(q, 18.4, 1.4, 1.9, 1.15);
+    s += tree(q, ...TREES[0]);
 
     /* ---- house body */
     s += `<g id="${q('house')}">`;
@@ -342,7 +368,7 @@
     /* ---- garden */
     s += fence([[[-2.2, 7.2], [-2.2, 13.9]]]);
     s += bush(q, -1.3, 10.4, 0.75);
-    s += tree(q, 0.6, 11.7, 1.6, 1.12);
+    s += tree(q, ...TREES[1]);
     s += bush(q, 4.6, 12.9, 0.5);
     s += bush(q, 10.9, 12.9, 0.6);
     s += fence([[[-2.2, 13.9], [7.5, 13.9]], [[9.1, 13.9], [12.2, 13.9]]]);
@@ -382,11 +408,15 @@
   /* ------------------------------------------------------------ factory */
   function create(el, opts) {
     const id = opts.id;
+    const V = opts.vb || VB;          // visible window of the drawing
+    const edge = !!opts.edgeLabels;   // labels at the box edges with leader lines
     const q = (s) => `${id}-${s}`;
     el.classList.add('house');
+    if (edge) el.classList.add('house--edge');
     el.innerHTML =
-      `<svg class="house__svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" preserveAspectRatio="xMidYMid meet" role="img" data-i18n-attr="aria-label:house.label" aria-label="${SW.t('house.label')}">${build(id)}</svg>`
+      `<svg class="house__svg" viewBox="${V.x} ${V.y} ${V.w} ${V.h}" preserveAspectRatio="xMidYMid meet" role="img" data-i18n-attr="aria-label:house.label" aria-label="${SW.t('house.label')}">${build(id)}</svg>`
       + `<div class="house__labels" aria-hidden="true">`
+      + (edge ? `<svg class="house__leaders">` + LABEL_KEYS.map((k) => `<g class="leader is-off" data-flow="${k}"><path/><circle r="2.5"/></g>`).join('') + `</svg>` : '')
       + LABEL_KEYS.map((k) => `<span class="flow-label is-off" data-flow="${k}"><b class="num">0 kWh</b><i data-i18n="flow.${k}">${SW.t('flow.' + k)}</i></span>`).join('')
       + `</div>`;
 
@@ -412,7 +442,8 @@
       flows[k] = {
         g, line: g.querySelector('.flow__line'), pts, len: bezLen(pts), on: false,
         dots: Array.from(g.querySelectorAll('.flow__dot')).map((d, i, a) => ({ el: d, t: i / a.length })),
-        label: el.querySelector(`.flow-label[data-flow="${k}"]`)
+        label: el.querySelector(`.flow-label[data-flow="${k}"]`),
+        leader: el.querySelector(`.leader[data-flow="${k}"]`)
       };
     });
 
@@ -421,23 +452,125 @@
       const lbl = flows[k].label;
       if (!lbl) return;
       const m = inst.metrics;
-      const X = m.ox + (p[0] - VB.x) * m.k, Y = m.oy + (p[1] - VB.y) * m.k;
-      const tx = align === 'r' ? '-100%' : align === 'l' ? '0%' : '-50%';
-      const ty = align === 't' ? '0%' : align === 'b' ? '-100%' : '-50%';
-      lbl.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(${tx},${ty})`;
+      const X = m.ox + (p[0] - V.x) * m.k, Y = m.oy + (p[1] - V.y) * m.k;
+      const w = lbl.offsetWidth, h = lbl.offsetHeight;
+      let x = X - (align === 'r' ? w : align === 'l' ? 0 : w / 2);
+      let y = Y - (align === 't' ? 0 : align === 'b' ? h : h / 2);
+      // never past the box edge (small phones)
+      x = Math.max(0, Math.min(el.clientWidth - w, x));
+      y = Math.max(0, Math.min(el.clientHeight - h, y));
+      lbl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     }
+    /* ---- edge labels: each label sits at the left/right edge of the box, at the
+       free height closest to its line end, joined to it by a short leader line.
+       Candidates are rejected if they cover the house (or car, trees, sun, flow
+       lines, other labels) or if their leader would cross the house. */
+    const tag = opts.tag || null;
+    function edgeAnchor(k) {
+      const f = flows[k];
+      if (k === 'production') return { p: [inst.sun.x, inst.sun.y], side: inst.sun.x < PROD_TARGET[0] + 40 ? 'l' : 'r', r: 16 };
+      if (k === 'selfUsed') return { p: bez(f.pts, 0.42), side: 'l', r: 0 };
+      if (k === 'battery') return { p: bez(f.pts, 0.5), side: 'r', r: 0 };
+      return { p: P(18.95, 9.75, 1.0), side: 'r', r: 0 };          // grid cabinet, street side
+    }
+    function placeEdgeLabels() {
+      const m = inst.metrics, W = el.clientWidth, Hh = el.clientHeight;
+      if (!W || !Hh) return;
+      const toPx = (p) => [m.ox + (p[0] - V.x) * m.k, m.oy + (p[1] - V.y) * m.k];
+      const polys = [OBST.house, OBST.grid].concat(OBST.trees);
+      if (inst.state.eCar) polys.push(OBST.car);
+      if (inst.state.heatPump) polys.push(OBST.heatPump);
+      const pxPolys = polys.map((pl) => pl.map(toPx));
+      const solid = [OBST.house, OBST.car].map((pl) => pl.map(toPx));
+      const sunPx = toPx([inst.sun.x, inst.sun.y]), sunR = 16 * m.k + 3;
+      const linePts = [];
+      for (const k of FLOW_KEYS) if (flows[k].on) for (let i = 0; i <= 16; i++) linePts.push(toPx(bez(flows[k].pts, i / 16)));
+      const placed = [];
+      if (tag && tag.offsetWidth) {
+        const tr = tag.getBoundingClientRect(), er = el.getBoundingClientRect();
+        placed.push({ x: tr.left - er.left - 4, y: tr.top - er.top - 4, w: tr.width + 8, h: tr.height + 8 });
+      }
+      const pad = 4, gap = 6;
+      const hits = (r) => {
+        const x1 = r.x + r.w, y1 = r.y + r.h;
+        const inR = (p) => p[0] >= r.x && p[0] <= x1 && p[1] >= r.y && p[1] <= y1;
+        for (const o of placed) if (r.x < o.x + o.w + gap && o.x < x1 + gap && r.y < o.y + o.h + gap && o.y < y1 + gap) return true;
+        if (Math.max(r.x - sunPx[0], 0, sunPx[0] - x1) ** 2 + Math.max(r.y - sunPx[1], 0, sunPx[1] - y1) ** 2 < sunR * sunR) return true;
+        for (const p of linePts) if (inR(p)) return true;
+        for (let n = 0; n < pxPolys.length; n++) {
+          const pl = pxPolys[n];
+          for (const p of pl) if (inR(p)) return true;
+          for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) if (inPoly([r.x + r.w * i / 4, r.y + r.h * j / 2], pl)) return true;
+        }
+        return false;
+      };
+      const crosses = (a, b) => {
+        const n = Math.max(4, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5));
+        for (let i = 1; i < n; i++) {
+          const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n];
+          for (const pl of solid) if (inPoly(p, pl)) return true;
+        }
+        return false;
+      };
+      // priority order: yield, fed in, battery, self-used
+      for (const k of ['production', 'fedIn', 'battery', 'selfUsed']) {
+        const f = flows[k], lbl = f.label;
+        const w = lbl.offsetWidth, h = lbl.offsetHeight;
+        if (!f.on || !w) { if (f.leader) f.leader.classList.add('is-off'); continue; }
+        const A = edgeAnchor(k), ap = toPx(A.p);
+        let best = null;
+        for (const side of [A.side, A.side === 'l' ? 'r' : 'l']) {
+          const x = side === 'l' ? pad : W - pad - w;
+          const yc = Math.max(pad, Math.min(Hh - pad - h, ap[1] - h / 2));
+          for (let d = 0; d <= Hh && !best; d += 3) {
+            for (const y of d ? [yc - d, yc + d] : [yc]) {
+              if (y < pad || y > Hh - pad - h) continue;
+              const r = { x, y, w, h };
+              const from = [side === 'l' ? x + w : x, y + h / 2];
+              if (!hits(r) && !crosses(from, ap)) { best = { r, side, from }; break; }
+            }
+          }
+          if (best) break;
+        }
+        if (!best) {   // fallback: own side, closest height
+          const x = A.side === 'l' ? pad : W - pad - w;
+          const y = Math.max(pad, Math.min(Hh - pad - h, ap[1] - h / 2));
+          best = { r: { x, y, w, h }, side: A.side, from: [A.side === 'l' ? x + w : x, y + h / 2] };
+        }
+        placed.push(best.r);
+        lbl.style.transform = `translate(${best.r.x.toFixed(1)}px,${best.r.y.toFixed(1)}px)`;
+        // leader: from the label edge to the line end (stops at the sun's rim)
+        let to = ap;
+        if (A.r) {
+          const dx = best.from[0] - ap[0], dy = best.from[1] - ap[1], d = Math.hypot(dx, dy) || 1;
+          to = [ap[0] + dx / d * A.r * m.k, ap[1] + dy / d * A.r * m.k];
+        }
+        if (f.leader) {
+          f.leader.classList.remove('is-off');
+          f.leader.firstChild.setAttribute('d', `M${best.from[0].toFixed(1)} ${best.from[1].toFixed(1)}L${to[0].toFixed(1)} ${to[1].toFixed(1)}`);
+          f.leader.lastChild.setAttribute('transform', `translate(${to[0].toFixed(1)} ${to[1].toFixed(1)})`);
+        }
+      }
+    }
+
     function placeLabels() {
+      if (edge) { placeEdgeLabels(); return; }
       // production label sits next to the sun, on the side away from the house
+      // (small screens: if it doesn't fit beside the sun, it goes above it)
       const left = inst.sun.x < PROD_TARGET[0] + 40;
-      placeLabel('production', [inst.sun.x + (left ? -27 : 27), inst.sun.y], left ? 'r' : 'l');
+      const lbl = flows.production.label, m = inst.metrics;
+      const sx = m.ox + (inst.sun.x - V.x) * m.k, gapPx = 27 * m.k, w = lbl ? lbl.offsetWidth : 0;
+      const fits = left ? sx - gapPx - w >= 0 : sx + gapPx + w <= el.clientWidth;
+      if (fits) placeLabel('production', [inst.sun.x + (left ? -27 : 27), inst.sun.y], left ? 'r' : 'l');
+      else placeLabel('production', [inst.sun.x, inst.sun.y - 21], 'b');
       for (const k in LABEL_AT) placeLabel(k, LABEL_AT[k][0], LABEL_AT[k][1]);
     }
     if ('ResizeObserver' in window) {
       new ResizeObserver(() => {
         const w = el.clientWidth, h = el.clientHeight;
         if (!w || !h) return;
-        const k = Math.min(w / VB.w, h / VB.h);
-        inst.metrics = { k, ox: (w - VB.w * k) / 2, oy: (h - VB.h * k) / 2 };
+        const k = Math.min(w / V.w, h / V.h);
+        inst.metrics = { k, ox: (w - V.w * k) / 2, oy: (h - V.h * k) / 2 };
         el.style.setProperty('--k', k.toFixed(3));
         placeLabels();
       }).observe(el);
@@ -527,21 +660,27 @@
         feature(feat.cable, st.eCar, animate, { from: {}, to: { duration: 0.5, delay: 1.1 } }, { duration: 0.2 });
       }
       Object.assign(s, st);
+      relayout = true;   // obstacles (car, heat pump) may have changed
       renderFlows();
     };
 
     /* ---- flows: labels, widths, visibility (driven by a tween) */
     const amount = (k) => k === 'battery' ? inst.cur.batteryKwh * 250 : k === 'car' ? 2500 : inst.cur[k];
+    let relayout = false;
     function setFlowOn(k, on) {
       const f = flows[k];
       if (f.on === on) return;
       f.on = on;
+      relayout = true;
       f.g.classList.toggle('is-off', !on);
       if (f.label) f.label.classList.toggle('is-off', !on);
     }
     function setLabel(k, txt) {
       const b = flows[k].label && flows[k].label.firstChild;
-      if (b && b.textContent !== txt) b.textContent = txt;
+      if (b && b.textContent !== txt) {
+        if (b.textContent.length !== txt.length) relayout = true;   // width may change
+        b.textContent = txt;
+      }
     }
     function renderFlows() {
       const c = inst.cur, f = SW.fmt, s = inst.state;
@@ -554,8 +693,11 @@
       setFlowOn('battery', s.battery && c.batteryKwh > 0.05);
       setFlowOn('fedIn', s.panels > 0 && c.fedIn > 1);
       setFlowOn('car', s.eCar);
+      if (relayout) { relayout = false; placeLabels(); }
     }
     inst.renderFlows = renderFlows;
+    inst.relayout = () => { relayout = true; renderFlows(); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(inst.relayout);
 
     inst.setFlows = function (v, animate, duration) {
       const target = { production: v.production, selfUsed: v.selfUsed, fedIn: v.fedIn, batteryKwh: v.batteryKwh };
@@ -607,7 +749,8 @@
     return inst;
   }
 
-  SW.onLang(() => instances.forEach((i) => i.renderFlows()));
+  SW._houseGeom = { prodGeom, bez, inPoly, OBST, ORIENT };
+  SW.onLang(() => instances.forEach((i) => i.relayout()));
 
   /* ================================================================ wiring */
   const heroEl = document.getElementById('heroHouse');
@@ -627,7 +770,12 @@
   const FULL = target(FULL_INPUT, computeSolar(FULL_INPUT));
 
   const hero = create(heroEl, { id: 'hh' });
-  const prev = create(prevEl, { id: 'hp' });
+  // preview: tighter window (≈1.45× the hero framing) and edge labels
+  const prev = create(prevEl, {
+    id: 'hp', edgeLabels: true,
+    vb: { x: -236, y: -160, w: 548, h: 396 },
+    tag: document.querySelector('.preview__tag')
+  });
   SW.houses = { hero, preview: prev };
 
   /* hero: the house builds itself once, then stays "alive" */

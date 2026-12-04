@@ -208,6 +208,17 @@ function computeSolar(input) {
     return out;
   }
 
+  /* ---------- chart text: ≥ 12 px on screen, whatever the chart's rendered width */
+  let chartScale = 1; // viewBox units per CSS px
+  const chartSvg = document.getElementById('chart');
+  function syncChartScale() {
+    const w = chartSvg && chartSvg.clientWidth;
+    if (!w) return;
+    chartScale = CH.w / w;
+    chartSvg.style.setProperty('--cs', (Math.ceil(chartScale * 1000) / 1000).toFixed(3));
+    if (shown) render(shown);
+  }
+
   /* ---------- chart geometry */
   const CH = { w: 340, l: 10, r: 328, t: 22, b: 162 };
   const xFor = (year) => CH.l + (year / CONFIG.years) * (CH.r - CH.l);
@@ -260,7 +271,7 @@ function computeSolar(input) {
     el.cBE.style.opacity = d.beAlpha.toFixed(3);
     setText(el.cBELabel, SW.t('res.breakEven', { y: f(Math.min(d.payback, 20), 1) }));
     // keep the label inside the chart: slide it left near the right edge
-    const labelW = 64;
+    const labelW = el.cBELabel.textContent.length * 0.6 * 12 * chartScale; // mono ≈ 0.6em per char
     const dx = Math.min(10, CH.w - 6 - bx - labelW);
     el.cBELabel.setAttribute('transform', 'translate(' + (dx - 10).toFixed(2) + ' 0)');
   }
@@ -301,6 +312,8 @@ function computeSolar(input) {
       });
     }, 900);
   }
+
+  if ('ResizeObserver' in window && chartSvg) new ResizeObserver(syncChartScale).observe(chartSvg);
 
   /* ---------- events */
   el.kwh.addEventListener('input', () => update(true));
