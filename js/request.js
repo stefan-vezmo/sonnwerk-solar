@@ -348,7 +348,10 @@
       showDone(data, null);
       return;
     }
-    if (!res.ok || !body || !body.ok) { setBusy(false); handleServerError(body); return; }
+    if (!res.ok || !body || !body.ok) {
+      console.warn('[Sonnwerk] /api/request failed:', res.status, body);
+      setBusy(false); handleServerError(body); return;
+    }
     setBusy(false);
     showDone(data, body.request || null);
   });

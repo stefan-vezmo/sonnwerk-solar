@@ -327,8 +327,16 @@ export function buildEmail(L) {
 // Handler
 // =========================================================
 export default async function handler(req, res) {
+  // GET = health check: says whether the env vars are present (never their values).
+  if (req.method === "GET") {
+    return reply(res, 200, {
+      ok: true, service: "sonnwerk request form",
+      configured: { RESEND_API_KEY: Boolean(process.env.RESEND_API_KEY), OWNER_EMAIL: Boolean(process.env.OWNER_EMAIL) },
+      from: FROM,
+    });
+  }
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return reply(res, 405, { ok: false, error: "method" });
   }
   let data = req.body;
@@ -349,8 +357,8 @@ export default async function handler(req, res) {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.OWNER_EMAIL;
   if (!apiKey || !to) {
-    console.error("Missing RESEND_API_KEY or OWNER_EMAIL environment variable.");
-    return reply(res, 500, { ok: false, error: "config" });
+    console.error("Missing env var(s):", !apiKey ? "RESEND_API_KEY" : "", !to ? "OWNER_EMAIL" : "");
+    return reply(res, 500, { ok: false, error: "config", missing: [!apiKey && "RESEND_API_KEY", !to && "OWNER_EMAIL"].filter(Boolean) });
   }
 
   const lead = { ...v.lead, receivedAt: new Date().toISOString() };
@@ -362,12 +370,17 @@ export default async function handler(req, res) {
       body: JSON.stringify({ from: FROM, to: [to], reply_to: lead.email, subject: mail.subject, html: mail.html, text: mail.text }),
     });
     if (!r.ok) {
-      console.error("Resend error", r.status, await r.text().catch(() => ""));
-      return reply(res, 502, { ok: false, error: "send" });
+      const raw = await r.text().catch(() => "");
+      console.error("Resend error", r.status, raw);
+      // Only Resend's status and error name go back to the browser; the full message
+      // (it can contain the owner's address) stays in the Vercel logs.
+      let name = "";
+      try { name = String(JSON.parse(raw).name || ""); } catch { /* not JSON */ }
+      return reply(res, 502, { ok: false, error: "send", resendStatus: r.status, resendError: name.slice(0, 60) });
     }
   } catch (err) {
     console.error("Resend request failed", err);
-    return reply(res, 502, { ok: false, error: "send" });
+    return reply(res, 502, { ok: false, error: "send", resendStatus: 0 });
   }
 
   const r = lead.result;
