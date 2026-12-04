@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sonnwerk Solartechnik · Photovoltaik in Augsburg</title>
+  <meta name="description" content="Photovoltaik mit Speicher für Ihr Haus in Augsburg. Berechnen Sie in einer Minute, was Ihr Dach sparen kann.">
+  <meta name="theme-color" content="#F6F3EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23FF7A1A'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Manrope:wght@700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script>
+    /* Runs before first paint: enables JS-only styles and applies reduced-motion early. */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced');
+    })();
+  </script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer src="js/translations.js"></script>
+  <script defer src="js/main.js"></script>
+  <script defer src="js/calculator.js"></script>
+</head>
+<body>
+  <a class="skip" href="#rechner" data-i18n="a11y.skip">Zum Inhalt springen</a>
+
+  <!-- ================================================================ HEADER -->
+  <header class="header" id="header">
+    <div class="header__bar">
+      <span class="header__glass" aria-hidden="true"></span>
+
+      <a class="logo" href="#top" data-i18n-attr="aria-label:a11y.home" aria-label="Sonnwerk – zur Startseite">
+        <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" fill="#FF7A1A"/>
+          <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#17181A" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>Sonnwerk</span>
+      </a>
+
+      <nav class="nav" data-i18n-attr="aria-label:a11y.nav" aria-label="Hauptnavigation">
+        <a href="#rechner" data-i18n="nav.calc">Rechner</a>
+        <a href="#ablauf" data-i18n="nav.how">Ablauf</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      </nav>
+
+      <div class="header__actions">
+        <div class="lang" role="group" data-i18n-attr="aria-label:a11y.lang" aria-label="Sprache wählen">
+          <span class="lang__pill" aria-hidden="true"></span>
+          <button type="button" data-lang="de" aria-pressed="true">DE</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn--ink btn--sm" href="#angebot">
+          <span class="hide-sm" data-i18n="nav.cta">Angebot anfordern</span>
+          <span class="show-sm" data-i18n="nav.ctaShort">Angebot</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============================================================== HERO -->
+    <section class="hero" id="hero">
+      <div class="hero__stage">
+        <div class="container hero__grid">
+          <div class="hero__copy">
+            <p class="eyebrow hero-in"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Photovoltaik aus Augsburg</span></p>
+            <h1 class="hero__title">
+              <span class="line"><span class="line__in" data-i18n="hero.t1">Ihr Dach.</span></span>
+              <span class="line"><span class="line__in" data-i18n="hero.t2">Ihr Strom.</span></span>
+              <span class="line"><span class="line__in line__in--accent" data-i18n="hero.t3">Ihre Ersparnis.</span></span>
+            </h1>
+            <p class="hero__sub hero-in" data-i18n="hero.sub">Wir planen und montieren Solaranlagen mit Speicher für Ein- und Zweifamilienhäuser in Augsburg und Umgebung. Rechnen Sie in einer Minute nach, was Ihr Dach bringen kann.</p>
+            <div class="hero__actions hero-in">
+              <a class="btn btn--accent btn--lg" href="#rechner">
+                <span data-i18n="hero.cta">Ersparnis berechnen</span>
+                <svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4.5 10.5 10 16l5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero__visual hero-in">
+            <div class="hero__art">
+              <svg class="hero__svg" viewBox="0 0 600 460" preserveAspectRatio="xMidYMax meet" role="img" data-i18n-attr="aria-label:hero.artLabel" aria-label="Illustration: Haus mit Solardach, die Sonne zieht im Bogen darüber.">
+                <defs>
+                  <radialGradient id="gSunHalo">
+                    <stop offset="0" stop-color="#FF7A1A" stop-opacity=".42"/>
+                    <stop offset=".55" stop-color="#FF7A1A" stop-opacity=".12"/>
+                    <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="gBloom">
+                    <stop offset="0" stop-color="#FF7A1A" stop-opacity=".38"/>
+                    <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+                  </radialGradient>
+                  <clipPath id="cpSky"><rect x="0" y="0" width="600" height="420"/></clipPath>
+                </defs>
+
+                <!-- Sky: arc + sun (behind the number) -->
+                <g clip-path="url(#cpSky)">
+                  <path class="hero__arc" d="M -40 420 A 340 340 0 0 1 640 420"/>
+                  <g id="sun" class="hero__sun" transform="translate(-6 360)">
+                    <circle r="78" fill="url(#gSunHalo)"/>
+                    <circle r="21" fill="#FF7A1A"/>
+                  </g>
+                </g>
+
+                <!-- Giant savings number -->
+                <g id="heroNumberWrap">
+                  <text id="heroNumber" class="hero__number" x="300" y="196" text-anchor="middle"><tspan id="heroNumberVal">1.240</tspan><tspan class="hero__cur" dx="10">€</tspan></text>
+                  <text class="hero__per" x="300" y="236" text-anchor="middle" data-i18n="hero.perYear">pro Jahr gespart*</text>
+                </g>
+
+                <!-- Warm bloom above the roof (opacity follows the sun) -->
+                <ellipse id="bloom" class="hero__bloom" cx="300" cy="300" rx="230" ry="90" fill="url(#gBloom)"/>
+
+                <!-- Ground -->
+                <path class="hero__ground" d="M 30 420 H 570"/>
+
+                <!-- Tree -->
+                <g class="hero__line">
+                  <path d="M 92 420 V 392"/>
+                  <circle cx="92" cy="374" r="22" class="hero__fill"/>
+                </g>
+
+                <!-- House -->
+                <g class="hero__line">
+                  <rect x="170" y="330" width="260" height="90" class="hero__fill"/>
+                  <polygon points="146,338 300,262 454,338" class="hero__fill" stroke-linejoin="round"/>
+                  <!-- window -->
+                  <rect x="196" y="352" width="58" height="40" rx="3"/>
+                  <path d="M 225 352 V 392 M 196 372 H 254"/>
+                  <!-- door -->
+                  <rect x="340" y="360" width="34" height="60" rx="3"/>
+                  <circle cx="366" cy="392" r="1.6" fill="#17181A" stroke="none"/>
+                  <!-- attic -->
+                  <circle cx="300" cy="306" r="9"/>
+                </g>
+
+                <!-- Panels: left slope, mirrored to the right slope -->
+                <g id="panelsL" transform="translate(146 338) rotate(-26.27)">
+                  <g class="hero__mounts">
+                    <path d="M 26 -1 V -5 M 62 -1 V -5 M 98 -1 V -5 M 134 -1 V -5 M 160 -1 V -5"/>
+                  </g>
+                  <g class="hero__panels">
+                    <rect x="16" y="-16" width="34" height="11" rx="1.5"/>
+                    <rect x="53" y="-16" width="34" height="11" rx="1.5"/>
+                    <rect x="90" y="-16" width="34" height="11" rx="1.5"/>
+                    <rect x="127" y="-16" width="34" height="11" rx="1.5"/>
+                  </g>
+                  <g class="hero__glow">
+                    <rect x="16" y="-16" width="34" height="11" rx="1.5"/>
+                    <rect x="53" y="-16" width="34" height="11" rx="1.5"/>
+                    <rect x="90" y="-16" width="34" height="11" rx="1.5"/>
+                    <rect x="127" y="-16" width="34" height="11" rx="1.5"/>
+                  </g>
+                </g>
+                <use href="#panelsL" transform="translate(600 0) scale(-1 1)"/>
+
+                <!-- Battery box -->
+                <g class="hero__line">
+                  <rect x="448" y="384" width="26" height="36" rx="4" class="hero__fill"/>
+                  <path d="M 454 396 H 468"/>
+                </g>
+                <circle class="hero__led" cx="461" cy="408" r="2.6" fill="#FF7A1A"/>
+              </svg>
+            </div>
+            <p class="hero__footnote mono" data-i18n="hero.footnote">* Beispielrechnung, Demo-Werte</p>
+          </div>
+        </div>
+
+        <div class="hero__scroll" aria-hidden="true">
+          <span class="mono" data-i18n="hero.scroll">Scrollen</span>
+          <span class="hero__scroll-line"><span></span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== CALCULATOR -->
+    <section class="section calc" id="rechner" tabindex="-1">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">01</span><span data-i18n="calc.eyebrow">Solarrechner</span></p>
+          <h2 class="h2" data-i18n="calc.title">Was bringt Ihr Dach?</h2>
+          <p class="lead" data-i18n="calc.sub">Fünf Angaben, sofort ein Ergebnis. Jede Änderung rechnet live mit.</p>
+        </header>
+
+        <div class="calc__grid">
+          <form class="calc__inputs" id="calcForm" novalidate>
+
+            <!-- 1 · Consumption -->
+            <div class="field reveal" role="group" aria-labelledby="q1">
+              <div class="field__head">
+                <h3 class="field__label" id="q1"><span class="field__num">01</span><span data-i18n="calc.q1">Jährlicher Stromverbrauch</span></h3>
+              </div>
+
+              <div class="swap">
+                <div class="swap__pane is-active" id="paneKwh">
+                  <div class="value">
+                    <output class="value__num num" id="kwhOut" for="kwh">4.500</output>
+                    <span class="value__unit mono" data-i18n="unit.perYear">kWh/Jahr</span>
+                  </div>
+                  <input class="range" type="range" id="kwh" min="1500" max="10000" step="100" value="4500" aria-describedby="kwhHint" data-i18n-attr="aria-label:calc.q1">
+                  <div class="range__scale mono" aria-hidden="true"><span data-fmt="1500">1.500</span><span data-fmt="10000">10.000</span></div>
+                  <p class="hint" id="kwhHint" data-i18n="calc.q1Hint">Steht auf Ihrer letzten Jahresabrechnung.</p>
+                </div>
+
+                <div class="swap__pane" id="paneBill" aria-hidden="true">
+                  <div class="value">
+                    <output class="value__num num" id="billOut" for="bill">130</output>
+                    <span class="value__unit mono" data-i18n="unit.perMonth">€/Monat</span>
+                  </div>
+                  <input class="range" type="range" id="bill" min="45" max="290" step="5" value="130" aria-describedby="billHint" tabindex="-1" data-i18n-attr="aria-label:calc.bill">
+                  <div class="range__scale mono" aria-hidden="true"><span>45 €</span><span>290 €</span></div>
+                  <p class="hint num" id="billHint">≈ 4.457 kWh pro Jahr bei 0,35 €/kWh</p>
+                </div>
+              </div>
+
+              <label class="switch">
+                <input type="checkbox" id="billMode" role="switch">
+                <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                <span class="switch__text" data-i18n="calc.billToggle">Ich kenne nur meinen Abschlag</span>
+              </label>
+            </div>
+
+            <!-- 2 · Orientation -->
+            <div class="field reveal" role="radiogroup" aria-labelledby="q2">
+              <div class="field__head">
+                <h3 class="field__label" id="q2"><span class="field__num">02</span><span data-i18n="calc.q2">Ausrichtung des Daches</span></h3>
+              </div>
+              <div class="dirs">
+                <label class="dir">
+                  <input type="radio" name="orientation" value="s" checked>
+                  <span class="dir__card">
+                    <svg class="compass" viewBox="0 0 40 40" aria-hidden="true"><circle class="compass__ring" cx="20" cy="20" r="17"/><path class="compass__ticks" d="M20 3v3.5M20 33.5V37M3 20h3.5M33.5 20H37"/><path class="compass__needle" transform="rotate(180 20 20)" d="M20 8.5 23.6 21 20 19.3 16.4 21Z"/></svg>
+                    <span class="dir__name" data-i18n="dir.s">Süd</span>
+                    <span class="dir__factor mono">×1,00</span>
+                  </span>
+                </label>
+                <label class="dir">
+                  <input type="radio" name="orientation" value="se">
+                  <span class="dir__card">
+                    <svg class="compass" viewBox="0 0 40 40" aria-hidden="true"><circle class="compass__ring" cx="20" cy="20" r="17"/><path class="compass__ticks" d="M20 3v3.5M20 33.5V37M3 20h3.5M33.5 20H37"/><path class="compass__needle" transform="rotate(135 20 20)" d="M20 8.5 23.6 21 20 19.3 16.4 21Z"/></svg>
+                    <span class="dir__name" data-i18n="dir.se">Südost</span>
+                    <span class="dir__factor mono">×0,95</span>
+                  </span>
+                </label>
+                <label class="dir">
+                  <input type="radio" name="orientation" value="sw">
+                  <span class="dir__card">
+                    <svg class="compass" viewBox="0 0 40 40" aria-hidden="true"><circle class="compass__ring" cx="20" cy="20" r="17"/><path class="compass__ticks" d="M20 3v3.5M20 33.5V37M3 20h3.5M33.5 20H37"/><path class="compass__needle" transform="rotate(225 20 20)" d="M20 8.5 23.6 21 20 19.3 16.4 21Z"/></svg>
+                    <span class="dir__name" data-i18n="dir.sw">Südwest</span>
+                    <span class="dir__factor mono">×0,95</span>
+                  </span>
+                </label>
+                <label class="dir">
+                  <input type="radio" name="orientation" value="ew">
+                  <span class="dir__card">
+                    <svg class="compass" viewBox="0 0 40 40" aria-hidden="true"><circle class="compass__ring" cx="20" cy="20" r="17"/><path class="compass__ticks" d="M20 3v3.5M20 33.5V37M3 20h3.5M33.5 20H37"/><path class="compass__needle" transform="rotate(90 20 20)" d="M20 8.5 23.6 21 20 19.3 16.4 21Z"/><path class="compass__needle" transform="rotate(270 20 20)" d="M20 8.5 23.6 21 20 19.3 16.4 21Z"/></svg>
+                    <span class="dir__name" data-i18n="dir.ew">Ost/West</span>
+                    <span class="dir__factor mono">×0,82</span>
+                  </span>
+                </label>
+                <label class="dir">
+                  <input type="radio" name="orientation" value="n">
+                  <span class="dir__card">
+                    <svg class="compass" viewBox="0 0 40 40" aria-hidden="true"><circle class="compass__ring" cx="20" cy="20" r="17"/><path class="compass__ticks" d="M20 3v3.5M20 33.5V37M3 20h3.5M33.5 20H37"/><path class="compass__needle" d="M20 8.5 23.6 21 20 19.3 16.4 21Z"/></svg>
+                    <span class="dir__name" data-i18n="dir.n">Nord-geneigt</span>
+                    <span class="dir__factor mono">×0,60</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 3 · Roof area -->
+            <div class="field reveal" role="group" aria-labelledby="q3">
+              <div class="field__head">
+                <h3 class="field__label" id="q3"><span class="field__num">03</span><span data-i18n="calc.q3">Nutzbare Dachfläche</span></h3>
+              </div>
+              <div class="value">
+                <output class="value__num num" id="roofOut" for="roof">45</output>
+                <span class="value__unit mono">m²</span>
+              </div>
+              <input class="range" type="range" id="roof" min="15" max="100" step="1" value="45" aria-describedby="roofHint" data-i18n-attr="aria-label:calc.q3">
+              <div class="range__scale mono" aria-hidden="true"><span>15 m²</span><span>100 m²</span></div>
+              <p class="hint num" id="roofHint">Platz für bis zu 8,2 kWp</p>
+            </div>
+
+            <!-- 4 · Battery -->
+            <div class="field reveal" role="group" aria-labelledby="q4">
+              <div class="field__head field__head--row">
+                <h3 class="field__label" id="q4"><span class="field__num">04</span><span data-i18n="calc.q4">Stromspeicher</span></h3>
+                <div class="seg" role="radiogroup" aria-labelledby="q4">
+                  <span class="seg__pill" aria-hidden="true"></span>
+                  <label class="seg__opt"><input type="radio" name="battery" value="yes" checked><span data-i18n="calc.yes">Ja</span></label>
+                  <label class="seg__opt"><input type="radio" name="battery" value="no"><span data-i18n="calc.no">Nein</span></label>
+                </div>
+              </div>
+              <p class="hint num" id="batteryHint">Empfohlene Kapazität: 5,4 kWh</p>
+            </div>
+
+            <!-- 5 · Extras -->
+            <div class="field reveal" role="group" aria-labelledby="q5">
+              <div class="field__head">
+                <h3 class="field__label" id="q5"><span class="field__num">05</span><span data-i18n="calc.q5">Zusätzliche Verbraucher</span></h3>
+                <span class="field__aside mono" data-i18n="calc.q5Hint">Mehrfachauswahl möglich</span>
+              </div>
+              <div class="chips">
+                <label class="chip">
+                  <input type="checkbox" name="ecar" id="ecar">
+                  <span class="chip__card">
+                    <svg class="chip__icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 20.5v-4l2.6-5.6A2.5 2.5 0 0 1 9.9 9.5h12.2a2.5 2.5 0 0 1 2.3 1.4L27 16.5v4a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 20.5ZM5.5 16.5h21"/><circle cx="10" cy="22.5" r="2.2"/><circle cx="22" cy="22.5" r="2.2"/><path class="chip__bolt" d="m16.6 10.8-2 3.4h2.8l-2 3.2"/></svg>
+                    <span class="chip__text">
+                      <span class="chip__name" data-i18n="extra.ecar">E-Auto</span>
+                      <span class="chip__add mono" id="ecarAdd">+2.500 kWh/Jahr</span>
+                    </span>
+                    <span class="chip__check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
+                  </span>
+                </label>
+                <label class="chip">
+                  <input type="checkbox" name="heatpump" id="heatpump">
+                  <span class="chip__card">
+                    <svg class="chip__icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="4.5" y="7.5" width="23" height="17" rx="2.5"/><circle cx="13" cy="16" r="5"/><path d="M13 11v10M8 16h10"/><path d="M22 12h2.5M22 15.5h2.5M22 19h2.5"/><path d="M8 24.5v2M24 24.5v2"/></svg>
+                    <span class="chip__text">
+                      <span class="chip__name" data-i18n="extra.hp">Wärmepumpe</span>
+                      <span class="chip__add mono" id="hpAdd">+3.500 kWh/Jahr</span>
+                    </span>
+                    <span class="chip__check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </form>
+
+          <!-- Result card -->
+          <aside class="calc__result" id="result" tabindex="-1" aria-labelledby="resTitle">
+            <div class="result reveal">
+              <div class="result__top">
+                <h3 class="mono result__title" id="resTitle" data-i18n="res.title">Ihr Ergebnis</h3>
+                <span class="live mono"><i aria-hidden="true"></i><span data-i18n="res.live">Live</span></span>
+              </div>
+
+              <div class="result__hero">
+                <div class="stat__label"><span data-i18n="res.savings">Ersparnis pro Jahr</span><span class="unit mono">€</span></div>
+                <div class="result__big num" id="rSavings">0</div>
+              </div>
+
+              <dl class="stats">
+                <div class="stat">
+                  <dt class="stat__label"><span data-i18n="res.size">Anlagengröße</span><span class="unit mono">kWp</span></dt>
+                  <dd class="stat__num num" id="rKwp">0</dd>
+                </div>
+                <div class="stat">
+                  <dt class="stat__label"><span data-i18n="res.production">Jahresertrag</span><span class="unit mono">kWh</span></dt>
+                  <dd class="stat__num num" id="rProd">0</dd>
+                </div>
+                <div class="stat">
+                  <dt class="stat__label"><span data-i18n="res.payback">Amortisation</span><span class="unit mono" data-i18n="res.years">Jahre</span></dt>
+                  <dd class="stat__num num" id="rPayback">0</dd>
+                </div>
+                <div class="stat">
+                  <dt class="stat__label"><span data-i18n="res.total20">Ersparnis in 20 Jahren</span><span class="unit mono">€</span></dt>
+                  <dd class="stat__num num" id="rTotal">0</dd>
+                </div>
+              </dl>
+
+              <figure class="chart">
+                <figcaption class="chart__legend mono">
+                  <span><i class="lg lg--save" aria-hidden="true"></i><span data-i18n="res.legendSavings">Kumulierte Ersparnis</span></span>
+                  <span><i class="lg lg--inv" aria-hidden="true"></i><span data-i18n="res.legendInvest">Investition</span></span>
+                </figcaption>
+                <svg class="chart__svg" id="chart" viewBox="0 0 340 190" role="img" data-i18n-attr="aria-label:res.chartLabel" aria-label="Diagramm: kumulierte Ersparnis über 20 Jahre im Vergleich zur Investition.">
+                  <defs>
+                    <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#FF7A1A" stop-opacity=".32"/>
+                      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+                    </linearGradient>
+                    <clipPath id="cpChart"><rect id="chartReveal" x="0" y="0" width="340" height="190"/></clipPath>
+                  </defs>
+                  <g class="chart__grid">
+                    <path d="M10 22H328M10 69H328M10 116H328"/>
+                    <path class="chart__base" d="M10 162H328"/>
+                  </g>
+                  <g class="chart__x mono" id="chartX">
+                    <text x="10" y="182" text-anchor="start">0</text>
+                    <text x="89.5" y="182" text-anchor="middle">5</text>
+                    <text x="169" y="182" text-anchor="middle">10</text>
+                    <text x="248.5" y="182" text-anchor="middle">15</text>
+                    <text x="328" y="182" text-anchor="end" id="chartXEnd">20 J.</text>
+                  </g>
+                  <g clip-path="url(#cpChart)">
+                    <path id="cArea" class="chart__area" d=""/>
+                    <path id="cLine" class="chart__line" d=""/>
+                  </g>
+                  <g id="cInv" class="chart__inv">
+                    <path d="M10 0H328"/>
+                    <text class="mono num" x="12" y="-7" id="cInvLabel">0 €</text>
+                  </g>
+                  <g id="cBE" class="chart__be">
+                    <circle r="11" class="chart__be-halo"/>
+                    <circle r="4.5" class="chart__be-dot"/>
+                    <text class="mono num" id="cBELabel" x="10" y="19">nach 0 J.</text>
+                  </g>
+                </svg>
+              </figure>
+
+              <dl class="meta">
+                <div><dt data-i18n="res.investment">Investition</dt><dd class="num" id="rInvest">0 €</dd></div>
+                <div><dt data-i18n="res.battery">Speicher</dt><dd class="num" id="rBattery">–</dd></div>
+                <div><dt data-i18n="res.selfShare">Eigenverbrauch</dt><dd class="num" id="rShare">0 %</dd></div>
+              </dl>
+
+              <a class="btn btn--accent btn--lg btn--block" href="#angebot">
+                <span data-i18n="res.cta">Kostenloses Angebot anfordern</span>
+                <svg class="btn__arrow btn__arrow--r" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10.5 4.5 16 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <p class="result__note" data-i18n="res.note">Unverbindliche Beispielrechnung mit Demo-Werten.</p>
+              <p class="sr-only" id="srLive" aria-live="polite"></p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= HOW IT WORKS -->
+    <section class="section how" id="ablauf">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">02</span><span data-i18n="how.eyebrow">Ablauf</span></p>
+          <h2 class="h2" data-i18n="how.title">So funktioniert’s</h2>
+          <p class="lead" data-i18n="how.sub">Vom ersten Gespräch bis zum ersten eigenen Solarstrom – in vier klaren Schritten.</p>
+        </header>
+        <ol class="steps">
+          <li class="step reveal"><span class="step__num num">01</span><h3 class="step__title" data-i18n="how.1t">Beratung &amp; Dachcheck</h3><p data-i18n="how.1d">Sie schicken uns ein paar Eckdaten oder Fotos Ihres Dachs. Wir prüfen Ausrichtung, Fläche und Verbrauch – kostenlos und unverbindlich.</p></li>
+          <li class="step reveal"><span class="step__num num">02</span><h3 class="step__title" data-i18n="how.2t">Planung &amp; Angebot</h3><p data-i18n="how.2d">Wir planen Modulbelegung, Wechselrichter und auf Wunsch Speicher und Wallbox. Sie erhalten ein transparentes Angebot mit allen Positionen.</p></li>
+          <li class="step reveal"><span class="step__num num">03</span><h3 class="step__title" data-i18n="how.3t">Montage</h3><p data-i18n="how.3d">Unser Team installiert Module, Wechselrichter und Speicher und bindet alles sauber an Ihren Zählerschrank an.</p></li>
+          <li class="step reveal"><span class="step__num num">04</span><h3 class="step__title" data-i18n="how.4t">Anmeldung &amp; Inbetriebnahme</h3><p data-i18n="how.4d">Wir übernehmen die Anmeldung beim Netzbetreiber und im Marktstammdatenregister. Danach liefert Ihr Dach Strom.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================================================================= FAQ -->
+    <section class="section faq" id="faq">
+      <div class="container faq__grid">
+        <header class="section__head reveal">
+          <p class="eyebrow"><span class="eyebrow__num">03</span><span data-i18n="faq.eyebrow">FAQ</span></p>
+          <h2 class="h2" data-i18n="faq.title">Häufige Fragen</h2>
+        </header>
+        <div class="faq__list">
+          <details class="qa reveal"><summary><span data-i18n="faq.1q">Lohnt sich Photovoltaik trotz sinkender Einspeisevergütung noch?</span><i class="qa__icon" aria-hidden="true"></i></summary><div class="qa__body"><p data-i18n-html="faq.1aHtml"></p></div></details>
+          <details class="qa reveal"><summary><span data-i18n="faq.2q">Brauche ich einen Stromspeicher?</span><i class="qa__icon" aria-hidden="true"></i></summary><div class="qa__body"><p data-i18n-html="faq.2aHtml"></p></div></details>
+          <details class="qa reveal"><summary><span data-i18n="faq.3q">Muss ich auf die PV-Anlage Mehrwertsteuer zahlen?</span><i class="qa__icon" aria-hidden="true"></i></summary><div class="qa__body"><p data-i18n-html="faq.3aHtml"></p></div></details>
+          <details class="qa reveal"><summary><span data-i18n="faq.4q">Wie funktioniert die Einspeisevergütung?</span><i class="qa__icon" aria-hidden="true"></i></summary><div class="qa__body"><p data-i18n-html="faq.4aHtml"></p></div></details>
+          <details class="qa reveal"><summary><span data-i18n="faq.5q">Wie lange hält eine Photovoltaikanlage?</span><i class="qa__icon" aria-hidden="true"></i></summary><div class="qa__body"><p data-i18n-html="faq.5aHtml"></p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== OFFER (stage 2) -->
+    <section class="section offer" id="angebot" tabindex="-1">
+      <div class="container">
+        <div class="offer__panel reveal">
+          <p class="eyebrow"><span class="eyebrow__num">04</span><span data-i18n="offer.eyebrow">Angebot</span></p>
+          <h2 class="h2" data-i18n="offer.title">Ihr kostenloses Angebot</h2>
+          <p class="lead" data-i18n="offer.text">Hier entsteht in Stufe 2 das Anfrageformular – Ihre Angaben aus dem Rechner werden dann direkt übernommen.</p>
+          <div class="offer__row">
+            <span class="badge mono" data-i18n="offer.badge">Platzhalter · Stufe 2</span>
+            <a class="link" href="#rechner" data-i18n="offer.back">Zurück zum Rechner</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================ FOOTER -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <p class="logo logo--footer">
+          <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#FF7A1A"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#17181A" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Sonnwerk Solartechnik</span>
+        </p>
+        <p class="footer__muted"><span data-i18n="footer.tagline">Photovoltaik &amp; Speicher für Augsburg und Umgebung.</span></p>
+      </div>
+      <div class="footer__right">
+        <p><span data-i18n="footer.demo">Demo-Projekt von</span> <a class="link" href="https://www.upwork.com/freelancers/~017030e785d6df20cd" target="_blank" rel="noopener">Vezmo</a></p>
+        <p class="footer__muted" data-i18n="footer.fictional">Sonnwerk Solartechnik ist ein fiktives Unternehmen. Alle Zahlen sind Demo-Werte.</p>
+        <a class="link mono footer__top" href="#top" data-i18n="footer.top">Nach oben</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile sticky savings bar -->
+  <div class="mbar" id="mbar" aria-hidden="true">
+    <div class="mbar__inner">
+      <div class="mbar__val">
+        <span class="mono mbar__label" data-i18n="bar.label">Ersparnis / Jahr</span>
+        <span class="mbar__num"><strong class="num" id="mSavings">0</strong><span class="mono">€</span></span>
+      </div>
+      <a class="btn btn--accent btn--sm" href="#result" tabindex="-1"><span data-i18n="bar.btn">Ergebnis</span></a>
+    </div>
+  </div>
+</body>
+</html>
