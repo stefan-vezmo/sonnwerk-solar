@@ -120,25 +120,19 @@
   });
 
   /* ------------------------------------------------ header → glass pill */
+  // as soon as the page moves, the header gets its pill so nothing shows through
   var header = document.getElementById('header');
-  var calcSection = document.getElementById('rechner');
-  var pillAt = 0;
-  function measurePill() {
-    pillAt = calcSection.getBoundingClientRect().top + window.scrollY - 90;
-  }
   var ticking = false;
   function onScroll() {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () {
       ticking = false;
-      header.classList.toggle('is-pill', window.scrollY >= pillAt);
+      header.classList.toggle('is-pill', window.scrollY > 10);
     });
   }
-  measurePill();
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { measurePill(); onScroll(); });
 
   /* --------------------------------------------------------------- hero */
   function initHero() {
@@ -164,7 +158,6 @@
   function boot() {
     initHero();
     initReveals();
-    measurePill();
     onScroll();
     if (ST) ST.refresh();
   }
@@ -183,7 +176,6 @@
   if (document.fonts) {
     document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', function () {
       if (!booted) return;
-      measurePill();
       if (ST) ST.refresh();
     });
   }

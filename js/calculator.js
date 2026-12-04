@@ -343,15 +343,22 @@ function computeSolar(input) {
   zero.cum = zero.cum.map(() => 0);
   zero.beAlpha = 0;
 
+  // count-up starts when the result card – or, on phones, the savings bar – first shows
+  let startCountUp = () => {};
   if (SW.motion && 'IntersectionObserver' in window) {
     shown = zero;
     render(shown);
     gsap.set(el.chartReveal, { scaleX: 0, transformOrigin: '0% 50%' });
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((en) => en.isIntersecting)) return;
+    let started = false;
+    startCountUp = () => {
+      if (started) return;
+      started = true;
       io.disconnect();
       gsap.to(el.chartReveal, { scaleX: 1, duration: 1.6, ease: 'power2.inOut', delay: 0.2 });
       update(true);
+    };
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) startCountUp();
     }, { threshold: 0.25 });
     io.observe(el.result);
   } else {
@@ -361,7 +368,11 @@ function computeSolar(input) {
   /* ---------- mobile sticky savings bar */
   if ('IntersectionObserver' in window && el.mbar) {
     let inCalc = false, resultVisible = false;
-    const sync = () => el.mbar.classList.toggle('is-visible', inCalc && !resultVisible);
+    const sync = () => {
+      const on = inCalc && !resultVisible;
+      el.mbar.classList.toggle('is-visible', on);
+      if (on) startCountUp();
+    };
     new IntersectionObserver((en) => { inCalc = en[0].isIntersecting; sync(); }, { rootMargin: '-30% 0px -20% 0px' }).observe(el.form);
     new IntersectionObserver((en) => { resultVisible = en[0].isIntersecting; sync(); }, { threshold: 0.12 }).observe(el.result);
   }

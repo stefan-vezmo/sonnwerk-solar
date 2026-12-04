@@ -4,8 +4,8 @@
    - setState(): panels / orientation / battery / e-car / heat pump
    - setFlows(): energy-flow labels, line widths, particle speeds
    - one shared requestAnimationFrame loop for all particles
-   - wires the hero house, the calculator preview and the hero → calculator flight
-   Animations touch transform + opacity only (flow-line geometry aside).
+   - two independent instances: hero (full state, idle) + calculator preview (user inputs)
+   Animations touch transform + opacity only (the sun → roof line is redrawn as the sun moves).
    ========================================================================== */
 (function () {
   'use strict';
@@ -13,7 +13,6 @@
   const SW = window.SW;
   if (!SW || typeof computeSolar !== 'function') return;
   const gsap = SW.gsap;
-  const ST = window.ScrollTrigger;
 
   /* ------------------------------------------------------------ palette */
   const C = {
@@ -59,17 +58,15 @@
   // Sun position (viewBox), direction towards the sun (world) and panel glow.
   const ORIENT = {
     s:  { sun: [-96, -160], dir: [0, 1, 1.25], glow: 1 },
-    se: { sun: [16, -202], dir: [0.75, 0.75, 1.3], glow: 0.85 },
-    sw: { sun: [-152, -94], dir: [-0.75, 0.75, 1.1], glow: 0.85 },
-    ew: { sun: [152, -120], dir: [1, 0.1, 0.9], glow: 0.5 },
-    n:  { sun: [128, -60], dir: [0, -1, 0.75], glow: 0.1 }
+    se: { sun: [16, -200], dir: [0.75, 0.75, 1.3], glow: 0.85 },
+    sw: { sun: [-176, -146], dir: [-0.75, 0.75, 1.1], glow: 0.85 },
+    ew: { sun: [150, -128], dir: [1, 0.1, 0.9], glow: 0.5 },
+    n:  { sun: [146, -72], dir: [0, -1, 0.75], glow: 0.1 }
   };
 
   /* ------------------------------------------------------------ flows */
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
   const cubic = (a, b, c1, c2) => [a, add(a, c1), add(b, c2), b];
-  const straight = (a, b) => [a, [a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3],
-    [a[0] + 2 * (b[0] - a[0]) / 3, a[1] + 2 * (b[1] - a[1]) / 3], b];
   function bez(p, t) {
     const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
     return [a * p[0][0] + b * p[1][0] + c * p[2][0] + d * p[3][0],
@@ -82,17 +79,33 @@
     return L;
   }
 
-  const PROD_TARGET = roofPt(4.4, 3.2);
+  // Routes stay off walls, windows and the roof surface:
+  //  production  sun → ridge (top edge of the solar roof), arriving from above
+  //  selfUsed    front-left eave → down outside the house corner → into the wall
+  //  battery     back-right roof edge → down outside the gable → battery
+  //  fedIn       front wall base → along the ground → grid cabinet at the street
+  const PROD_TARGET = add(roofPt(5.6, ROOF_LEN), [0, -3]);
+  function prodGeom(sun) {
+    const T = PROD_TARGET, dx = T[0] - sun[0], dy = T[1] - sun[1], d = Math.hypot(dx, dy) || 1;
+    const a = [sun[0] + dx / d * 21, sun[1] + dy / d * 21];
+    return cubic(a, T, [(T[0] - a[0]) * 0.45, (T[1] - a[1]) * 0.2], [(a[0] - T[0]) * 0.2, -Math.max(26, d * 0.28)]);
+  }
   const FLOW_GEOM = {
-    selfUsed: cubic(roofPt(6.2, 1.0), P(6.2, 8, 2.9), [0, 26], [0, -26]),
-    battery: cubic(roofPt(11.8, 2.2), P(12.35, 2.1, 2.5), [26, 4], [6, -26]),
-    fedIn: cubic(P(12, 8.02, 0.5), P(17.9, 9.75, 0.95), [26, 22], [-26, 14]),
+    selfUsed: cubic(P(-0.35, 8.35, EZ - 0.32), P(0.5, 8, 1.75), [-20, 22], [-24, -4]),
+    battery: cubic(P(12.35, -0.35, EZ - 0.32), P(12.35, 0.3, 2.05), [16, 20], [16, -12]),
+    fedIn: cubic(P(11.55, 8, 0.45), P(18.3, 10.1, 0.75), [16, 22], [-30, 6]),
     car: cubic(P(12.15, 7.15, 1.3), P(13.25, 6.87, 0.8), [4, 20], [-4, 16])
   };
   const FLOW_KEYS = ['production', 'selfUsed', 'battery', 'fedIn', 'car'];
-  const DOTS = { production: 10, selfUsed: 9, battery: 7, fedIn: 8, car: 5 };   // 39 per house
+  // evenly spaced particles: one dot every ~17 viewBox units (≈ 22 per house)
+  const DOTS = {};
+  FLOW_KEYS.forEach((k) => {
+    const len = bezLen(k === 'production' ? prodGeom(ORIENT.s.sun) : FLOW_GEOM[k]);
+    DOTS[k] = Math.max(k === 'car' ? 2 : 3, Math.round(len / 17));
+  });
   const LABEL_KEYS = ['production', 'selfUsed', 'battery', 'fedIn'];
-  const LABEL_AT = { selfUsed: [[-128, 8], 'r'], battery: [[172, 76], 'l'], fedIn: [[132, 222], 'l'] };
+  // label anchors at the line ends (viewBox units) – never on top of the house
+  const LABEL_AT = { selfUsed: [[-142, 14], 'r'], battery: [[196, 40], 'l'], fedIn: [[134, 228], 'l'] };
   const REF = 9000; // kWh that maps to "full" line width / speed
 
   /* ---------------------------------------------------------- shadows */
@@ -199,7 +212,7 @@
       + `</g>`;
 
     /* tree behind the house */
-    s += tree(q, -1.5, 6.6, 2.4, 1.5);
+    s += tree(q, 18.4, 1.4, 1.9, 1.15);
 
     /* ---- house body */
     s += `<g id="${q('house')}">`;
@@ -263,15 +276,15 @@
 
     /* ---- wall battery (gable wall) */
     s += `<g id="${q('battery')}" class="feat" style="opacity:0;visibility:hidden">`
-      + poly([[12, 1.4, 2.4], [12.35, 1.4, 2.4], [12.35, 2.8, 2.4], [12, 2.8, 2.4]], `fill="${C.light}"`)
-      + poly([[12, 2.8, 0.5], [12.35, 2.8, 0.5], [12.35, 2.8, 2.4], [12, 2.8, 2.4]], `fill="${C.wallShade}"`)
-      + poly([[12, 2.8, 0.5], [12.35, 2.8, 0.5], [12.35, 2.8, 2.4], [12, 2.8, 2.4]], `fill="${SH(0.08)}"`)
+      + poly([[12, 0.25, 2.4], [12.35, 0.25, 2.4], [12.35, 1.65, 2.4], [12, 1.65, 2.4]], `fill="${C.light}"`)
+      + poly([[12, 1.65, 0.5], [12.35, 1.65, 0.5], [12.35, 1.65, 2.4], [12, 1.65, 2.4]], `fill="${C.wallShade}"`)
+      + poly([[12, 1.65, 0.5], [12.35, 1.65, 0.5], [12.35, 1.65, 2.4], [12, 1.65, 2.4]], `fill="${SH(0.08)}"`)
       + `<g transform="${M.side(12.35, 0, 0)}">`
-      + `<rect x="1.4" y=".5" width="1.4" height="1.9" fill="${C.wall}"/>`
-      + [0.8, 1.05, 1.3, 1.55].map((w) => `<rect x="1.62" y="${w}" width=".96" height=".14" rx=".04" fill="${SH(0.12)}"/>`).join('')
-      + [0.8, 1.05, 1.3].map((w) => `<rect class="charge" x="1.62" y="${w}" width=".96" height=".14" rx=".04" fill="${C.accent}"/>`).join('')
-      + `<rect class="charge charge--blink" x="1.62" y="1.55" width=".96" height=".14" rx=".04" fill="${C.accent}"/>`
-      + `<rect x="1.55" y="2.1" width="1.1" height=".05" fill="${SH(0.25)}"/>`
+      + `<rect x=".25" y=".5" width="1.4" height="1.9" fill="${C.wall}"/>`
+      + [0.8, 1.05, 1.3, 1.55].map((w) => `<rect x=".47" y="${w}" width=".96" height=".14" rx=".04" fill="${SH(0.12)}"/>`).join('')
+      + [0.8, 1.05, 1.3].map((w) => `<rect class="charge" x=".47" y="${w}" width=".96" height=".14" rx=".04" fill="${C.accent}"/>`).join('')
+      + `<rect class="charge charge--blink" x=".47" y="1.55" width=".96" height=".14" rx=".04" fill="${C.accent}"/>`
+      + `<rect x=".4" y="2.1" width="1.1" height=".05" fill="${SH(0.25)}"/>`
       + `</g></g>`;
 
     /* ---- heat pump (front terrace) */
@@ -337,10 +350,10 @@
     /* ---- energy flows (lines + particles) */
     s += `<g class="h-flows">`;
     for (const k of FLOW_KEYS) {
-      const geom = k === 'production' ? straight(ORIENT.s.sun, PROD_TARGET) : FLOW_GEOM[k];
+      const geom = k === 'production' ? prodGeom(ORIENT.s.sun) : FLOW_GEOM[k];
       s += `<g id="${q('flow-' + k)}" class="flow flow--${k} is-off">`;
-      if (k !== 'car') s += `<path class="flow__line" d="${dPath(geom)}"/>`;
-      for (let i = 0; i < DOTS[k]; i++) s += `<circle class="flow__dot" r="${k === 'car' ? 1.6 : 2.3}"/>`;
+      if (k !== 'car') s += `<path class="flow__line" d="${dPath(geom)}" vector-effect="non-scaling-stroke"/>`;
+      for (let i = 0; i < DOTS[k]; i++) s += `<circle class="flow__dot" r="${k === 'car' ? 1.5 : 2}"/>`;
       s += `</g>`;
     }
     s += `</g>`;
@@ -380,7 +393,7 @@
     const $ = (s) => el.querySelector('#' + q(s));
     const svg = el.querySelector('svg');
     const inst = {
-      el, svg, running: false, inView: false, hidden: false,
+      el, svg, running: false, inView: false,
       sun: { x: ORIENT.s.sun[0], y: ORIENT.s.sun[1] },
       state: { panels: 0, orientation: null, battery: false, eCar: false, heatPump: false },
       cur: { production: 0, selfUsed: 0, fedIn: 0, batteryKwh: 0 },
@@ -395,7 +408,7 @@
     const flows = {};
     FLOW_KEYS.forEach((k) => {
       const g = $('flow-' + k);
-      const pts = k === 'production' ? straight(ORIENT.s.sun, PROD_TARGET) : FLOW_GEOM[k];
+      const pts = k === 'production' ? prodGeom(ORIENT.s.sun) : FLOW_GEOM[k];
       flows[k] = {
         g, line: g.querySelector('.flow__line'), pts, len: bezLen(pts), on: false,
         dots: Array.from(g.querySelectorAll('.flow__dot')).map((d, i, a) => ({ el: d, t: i / a.length })),
@@ -410,13 +423,13 @@
       const m = inst.metrics;
       const X = m.ox + (p[0] - VB.x) * m.k, Y = m.oy + (p[1] - VB.y) * m.k;
       const tx = align === 'r' ? '-100%' : align === 'l' ? '0%' : '-50%';
-      lbl.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(${tx},-50%)`;
+      const ty = align === 't' ? '0%' : align === 'b' ? '-100%' : '-50%';
+      lbl.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(${tx},${ty})`;
     }
     function placeLabels() {
-      const a = flows.production.pts[0], b = flows.production.pts[3];
-      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      const left = inst.sun.x < b[0] + 30;
-      placeLabel('production', [mid[0] + (left ? -12 : 12), mid[1]], left ? 'r' : 'l');
+      // production label sits next to the sun, on the side away from the house
+      const left = inst.sun.x < PROD_TARGET[0] + 40;
+      placeLabel('production', [inst.sun.x + (left ? -27 : 27), inst.sun.y], left ? 'r' : 'l');
       for (const k in LABEL_AT) placeLabel(k, LABEL_AT[k][0], LABEL_AT[k][1]);
     }
     if ('ResizeObserver' in window) {
@@ -433,10 +446,8 @@
     /* ---- sun / orientation */
     function placeSun() {
       sunEl.setAttribute('transform', `translate(${r2(inst.sun.x)} ${r2(inst.sun.y)})`);
-      const dx = PROD_TARGET[0] - inst.sun.x, dy = PROD_TARGET[1] - inst.sun.y, d = Math.hypot(dx, dy) || 1;
-      const start = [inst.sun.x + dx / d * 22, inst.sun.y + dy / d * 22];
       const f = flows.production;
-      f.pts = straight(start, PROD_TARGET);
+      f.pts = prodGeom([inst.sun.x, inst.sun.y]);
       f.len = bezLen(f.pts);
       f.line.setAttribute('d', dPath(f.pts));
       placeLabels();
@@ -538,10 +549,6 @@
       setLabel('selfUsed', f(Math.round(c.selfUsed / 10) * 10) + ' kWh');
       setLabel('fedIn', f(Math.round(c.fedIn / 10) * 10) + ' kWh');
       setLabel('battery', f(c.batteryKwh, 1) + ' kWh');
-      for (const k of ['production', 'selfUsed', 'battery', 'fedIn']) {
-        const w = 0.8 + 2.6 * Math.min(1, amount(k) / REF);
-        flows[k].line.setAttribute('stroke-width', w.toFixed(2));
-      }
       setFlowOn('production', s.panels > 0 && c.production > 1);
       setFlowOn('selfUsed', s.panels > 0 && c.selfUsed > 1);
       setFlowOn('battery', s.battery && c.batteryKwh > 0.05);
@@ -584,15 +591,10 @@
 
     /* ---- running state */
     function updateRunning() {
-      inst.running = SW.motion && inst.inView && !inst.hidden;
+      inst.running = SW.motion && inst.inView;
       el.classList.toggle('is-paused', !inst.running);
       if (inst.running) kick();
     }
-    inst.setHidden = function (v) {
-      inst.hidden = v;
-      el.classList.toggle('is-hidden', v);
-      updateRunning();
-    };
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((en) => { inst.inView = en[en.length - 1].isIntersecting; updateRunning(); }).observe(el);
     } else {
@@ -639,7 +641,8 @@
     hero.setFlows(FULL.flows, false);
   }
 
-  /* preview: starts "full", then resets to the user's inputs once revealed */
+  /* preview: its own instance, always inside its panel, always the user's inputs.
+     With motion it builds itself the first time it scrolls into view. */
   let synced = false;
   function syncPreview(animate) {
     const L = SW.calcLatest;
@@ -651,11 +654,15 @@
   }
   SW.onCalc(() => { if (synced) syncPreview(true); });
 
-  if (!SW.motion || !ST) {
+  if (!SW.motion || !('IntersectionObserver' in window)) {
     syncPreview(false);
   } else {
-    prev.setState(FULL.state, false);
-    prev.setFlows(FULL.flows, false);
+    const io = new IntersectionObserver((en) => {
+      if (!en[en.length - 1].isIntersecting) return;
+      io.disconnect();
+      syncPreview(true);
+    }, { threshold: 0.35 });
+    io.observe(prevEl);
   }
 
   /* phone: tuck the sticky preview away once the result card takes over */
@@ -666,87 +673,4 @@
       previewPanel.classList.toggle('is-tucked', en[0].intersectionRatio > 0.18);
     }, { threshold: [0, 0.18, 0.4] }).observe(resultEl);
   }
-
-  if (!SW.motion || !ST) return;
-
-  const mm = gsap.matchMedia();
-
-  /* desktop: the hero house flies into the sticky preview slot */
-  mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-    const slot = heroEl.parentElement;
-    const side = document.querySelector('.calc__side');
-    const grid = document.querySelector('.calc__grid');
-    const g = { dx: 0, dy: 0, s: 1, end: 1 };
-    let landed = null;
-
-    // offset* chain incl. parent borders (offsetTop starts at the parent's padding edge)
-    const offWithin = (node, anc) => {
-      let x = 0, y = 0;
-      while (node && node !== anc) {
-        x += node.offsetLeft; y += node.offsetTop;
-        node = node.offsetParent;
-        if (node && node !== anc) { x += node.clientLeft; y += node.clientTop; }
-      }
-      if (node === anc && anc) { x += anc.clientLeft; y += anc.clientTop; }
-      return { x, y };
-    };
-    const docOff = (node) => offWithin(node, null);
-    const content = (x, y, w, h) => { const k = Math.min(w / VB.w, h / VB.h); return { k, x: x + (w - VB.w * k) / 2, y: y + (h - VB.h * k) / 2 }; };
-
-    // offset* ignores transforms and sticky shifts → stable, untransformed geometry
-    function measure() {
-      const a = docOff(slot);
-      const gridTop = docOff(grid).y;
-      const rel = offWithin(prevEl, side);
-      const b = { x: docOff(side).x + rel.x, y: gridTop + rel.y };
-      const ca = content(a.x, a.y, slot.offsetWidth, slot.offsetHeight);
-      const cb = content(b.x, b.y, prevEl.offsetWidth, prevEl.offsetHeight);
-      g.s = cb.k / ca.k;
-      g.dx = cb.x - a.x - (ca.x - a.x) * g.s;
-      g.dy = cb.y - a.y - (ca.y - a.y) * g.s;
-      g.end = Math.max(1, gridTop - (parseFloat(getComputedStyle(side).top) || 0));
-    }
-    function setLanded(v) {
-      if (v === landed) return;
-      landed = v;
-      hero.setHidden(v);
-      prev.setHidden(!v);
-      if (v && !synced) setTimeout(() => syncPreview(true), 380);
-    }
-
-    measure();
-    ST.addEventListener('refreshInit', measure);
-    const tween = gsap.fromTo(heroEl, { x: 0, y: 0, scale: 1 }, {
-      x: () => g.dx, y: () => g.dy, scale: () => g.s,
-      transformOrigin: '0 0', ease: 'power1.inOut',
-      scrollTrigger: {
-        start: 0, end: () => g.end, scrub: true, invalidateOnRefresh: true,
-        onToggle: (self) => { heroEl.style.willChange = self.isActive ? 'transform' : ''; },
-        onUpdate: (self) => setLanded(self.progress > 0.995),
-        onRefresh: (self) => setLanded(self.progress > 0.995)
-      }
-    });
-    setLanded(tween.scrollTrigger ? tween.scrollTrigger.progress > 0.995 : false);
-
-    return () => {
-      ST.removeEventListener('refreshInit', measure);
-      heroEl.style.willChange = '';
-      hero.setHidden(false);
-      prev.setHidden(false);
-    };
-  });
-
-  /* phone / tablet: clean crossfade instead of the flight */
-  mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-    if (synced) return;
-    prev.setHidden(true);
-    const io = new IntersectionObserver((en) => {
-      if (!en[0].isIntersecting) return;
-      io.disconnect();
-      prev.setHidden(false);
-      setTimeout(() => syncPreview(true), 450);
-    }, { threshold: 0.5 });
-    io.observe(prevEl);
-    return () => { io.disconnect(); prev.setHidden(false); };
-  });
 })();
