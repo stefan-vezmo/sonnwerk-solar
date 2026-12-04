@@ -29,6 +29,7 @@
   <script defer src="js/main.js"></script>
   <script defer src="js/calculator.js"></script>
   <script defer src="js/house.js"></script>
+  <script defer src="js/how.js"></script>
   <script defer src="js/request.js"></script>
 </head>
 <body>
@@ -361,17 +362,34 @@
     <!-- ========================================================= HOW IT WORKS -->
     <section class="section how" id="ablauf">
       <div class="container">
-        <header class="section__head reveal">
-          <p class="eyebrow"><span class="eyebrow__num">02</span><span data-i18n="how.eyebrow">Ablauf</span></p>
-          <h2 class="h2" data-i18n="how.title">So funktioniert’s</h2>
-          <p class="lead" data-i18n="how.sub">Vom ersten Gespräch bis zum ersten eigenen Solarstrom – in vier klaren Schritten.</p>
-        </header>
-        <ol class="steps">
-          <li class="step reveal"><span class="step__num num">01</span><h3 class="step__title" data-i18n="how.1t">Beratung &amp; Dachcheck</h3><p data-i18n="how.1d">Sie schicken uns ein paar Eckdaten oder Fotos Ihres Dachs. Wir prüfen Ausrichtung, Fläche und Verbrauch – kostenlos und unverbindlich.</p></li>
-          <li class="step reveal"><span class="step__num num">02</span><h3 class="step__title" data-i18n="how.2t">Planung &amp; Angebot</h3><p data-i18n="how.2d">Wir planen Modulbelegung, Wechselrichter und auf Wunsch Speicher und Wallbox. Sie erhalten ein transparentes Angebot mit allen Positionen.</p></li>
-          <li class="step reveal"><span class="step__num num">03</span><h3 class="step__title" data-i18n="how.3t">Montage</h3><p data-i18n="how.3d">Unser Team installiert Module, Wechselrichter und Speicher und bindet alles sauber an Ihren Zählerschrank an.</p></li>
-          <li class="step reveal"><span class="step__num num">04</span><h3 class="step__title" data-i18n="how.4t">Anmeldung &amp; Inbetriebnahme</h3><p data-i18n="how.4d">Wir übernehmen die Anmeldung beim Netzbetreiber und im Marktstammdatenregister. Danach liefert Ihr Dach Strom.</p></li>
-        </ol>
+        <!-- "Ein Tag mit der Sonne": js/how.js moves the sun along the arc and lights the steps -->
+        <div class="how__pin">
+          <div class="how__sky" aria-hidden="true"></div>
+          <header class="section__head how__head reveal">
+            <p class="eyebrow"><span class="eyebrow__num">02</span><span data-i18n="how.eyebrow">Ablauf</span></p>
+            <h2 class="h2" data-i18n="how.title">So funktioniert’s</h2>
+            <p class="lead" data-i18n="how.sub">Vom ersten Gespräch bis zum ersten eigenen Solarstrom – in vier klaren Schritten.</p>
+          </header>
+          <div class="how__body">
+            <div class="how__track" aria-hidden="true">
+              <svg class="how__line how__line--h" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 288C330 -48 870 -48 1200 288" vector-effect="non-scaling-stroke"/></svg>
+              <svg class="how__line how__line--v" viewBox="0 0 40 1000" preserveAspectRatio="none"><path d="M30 0C2 300 2 700 30 1000" vector-effect="non-scaling-stroke"/></svg>
+              <div class="how__wipe"><div class="how__wipe-in">
+                <svg class="how__fill how__line--h" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 288C330 -48 870 -48 1200 288" vector-effect="non-scaling-stroke"/></svg>
+                <svg class="how__fill how__line--v" viewBox="0 0 40 1000" preserveAspectRatio="none"><path d="M30 0C2 300 2 700 30 1000" vector-effect="non-scaling-stroke"/></svg>
+              </div></div>
+              <i class="how__mark"></i><i class="how__mark"></i><i class="how__mark"></i><i class="how__mark"></i>
+              <div class="how__sun"><i class="how__halo"></i><i class="how__core"></i></div>
+            </div>
+            <ol class="how__steps">
+            <li class="how__step" data-step="1"><span class="how__num mono">01</span><h3 class="how__title" data-i18n="how.1t">Beratung &amp; Dachcheck</h3><p class="how__text" data-i18n="how.1d">Wir schauen uns Dach, Zählerschrank und Ihren Verbrauch vor Ort an. Kostenlos und unverbindlich.</p></li>
+            <li class="how__step" data-step="2"><span class="how__num mono">02</span><h3 class="how__title" data-i18n="how.2t">Planung &amp; Festpreis</h3><p class="how__text" data-i18n="how.2d">Module, Wechselrichter und Speicher passend zu Ihrem Haus – mit transparentem Festpreisangebot.</p></li>
+            <li class="how__step" data-step="3"><span class="how__num mono">03</span><h3 class="how__title" data-i18n="how.3t">Montage</h3><p class="how__text" data-i18n="how.3d">Unser Team montiert Ihre Anlage, typischerweise in ein bis zwei Tagen.</p></li>
+            <li class="how__step" data-step="4"><span class="how__num mono">04</span><h3 class="how__title" data-i18n="how.4t">Anmeldung &amp; Inbetriebnahme</h3><p class="how__text" data-i18n="how.4d">Wir melden die Anlage beim Netzbetreiber und im Marktstammdatenregister an. Ab dann produziert Ihr Dach Strom.</p></li>
+            </ol>
+          </div>
+          <p class="how__note"><span data-i18n="how.note">Durchschnittlich 6–10 Wochen von der Beratung bis zum ersten eigenen Strom.*</span> <small class="mono" data-i18n="how.noteStar">*Demo-Wert</small></p>
+        </div>
       </div>
     </section>
 
