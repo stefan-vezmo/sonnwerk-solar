@@ -393,4 +393,29 @@ function computeSolar(input) {
     new IntersectionObserver((en) => { inCalc = en[0].isIntersecting; sync(); }, { rootMargin: '-30% 0px -20% 0px' }).observe(el.form);
     new IntersectionObserver((en) => { resultVisible = en[0].isIntersecting; sync(); }, { threshold: 0.12 }).observe(el.result);
   }
+
+  /* the bar floats over the page bottom: a control the user is about to use never
+     stays behind it – nudge it up just enough (focus from keyboard or a tap) */
+  if (el.mbar && el.form) {
+    const bar = el.mbar.querySelector('.mbar__inner');
+    const clear = (e) => {
+      if (!el.mbar.classList.contains('is-visible')) return;
+      // hidden radios/checkboxes: what the user sees is their label (chip, toggle)
+      const t = e.target.closest('label') || e.target;
+      const r = t.getBoundingClientRect(), top = bar.getBoundingClientRect().top - 12;
+      if (r.bottom > top && r.top < window.innerHeight) {
+        window.scrollBy({ top: r.bottom - top, behavior: SW.reduced ? 'auto' : 'smooth' });
+      }
+    };
+    el.form.addEventListener('focusin', clear);
+    el.form.addEventListener('pointerdown', clear, { passive: true });
+  }
+
+  /* "Vorschau ↑" in the bar: back up to the (non-sticky) preview panel */
+  const toPreview = $('mPreview'), previewPanel = $('preview');
+  if (toPreview && previewPanel) {
+    toPreview.addEventListener('click', () => {
+      previewPanel.scrollIntoView({ behavior: SW.reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
 })();

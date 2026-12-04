@@ -980,12 +980,4 @@
     };
   }
 
-  /* phone: tuck the sticky preview away once the result card takes over */
-  const previewPanel = document.getElementById('preview');
-  const resultEl = document.getElementById('result');
-  if (previewPanel && resultEl && 'IntersectionObserver' in window) {
-    new IntersectionObserver((en) => {
-      previewPanel.classList.toggle('is-tucked', en[0].intersectionRatio > 0.18);
-    }, { threshold: [0, 0.18, 0.4] }).observe(resultEl);
-  }
 })();

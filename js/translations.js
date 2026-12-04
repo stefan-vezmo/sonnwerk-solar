@@ -87,6 +87,7 @@ window.TRANSLATIONS = {
     'flow.battery': 'Speicher',
     'flow.fedIn': 'eingespeist',
     'bar.btn': 'Angebot',
+    'bar.preview': 'Vorschau ↑',
 
     'how.eyebrow': 'Ablauf',
     'how.title': 'So funktioniert’s',
@@ -296,6 +297,7 @@ window.TRANSLATIONS = {
     'flow.battery': 'battery',
     'flow.fedIn': 'fed in',
     'bar.btn': 'Quote',
+    'bar.preview': 'Preview ↑',
 
     'how.eyebrow': 'Process',
     'how.title': 'How it works',
